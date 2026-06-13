@@ -1,5 +1,5 @@
 {
-  "name": "livestock-ruminal-api",
+  "name": "apiruminal",
   "version": "1.0.0",
   "description": "API REST para monitoreo ruminal bovino con ESP32, MPU6050 y Firebase Firestore.",
   "main": "src/server.js",

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: livestock-ruminal-api
+    name: apiruminal
     runtime: node
     plan: free
     buildCommand: npm install

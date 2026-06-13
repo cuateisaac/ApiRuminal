@@ -1,4 +1,4 @@
-# API de Monitoreo Ruminal Bovino
+# APIRuminal
 
 API REST centrada en ganado para recibir telemetria desde una ESP32 con sensor MPU6050, almacenar datos en Firebase Firestore y generar un analisis inicial de inmovilidad, postura y temperatura.
 
