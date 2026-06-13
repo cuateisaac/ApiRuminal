@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: livestock-ruminal-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FIREBASE_KEY
+        sync: false
+      - key: API_KEY
+        sync: false
