@@ -6,16 +6,34 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "check": "node --check src/server.js && node --check src/routes/livestock.js && node --check src/services/analysis.js"
+    "check": "node --check src/server.js && node --check src/routes/livestock.js && node --check src/services/analysis.js && node --check src/services/assistant.js && node --check src/services/mlModel.js && node --check src/services/notifications.js && node --check src/services/recommendations.js && node --check src/services/simulator.js && node --check src/services/trainingRunner.js && node --check src/services/trainingStatus.js && node --check src/config/env.js && node --check src/firebase.js && node --check src/middleware/apiKey.js && node --check src/utils/validation.js && node --check scripts/dataset.js && node --check scripts/ml-prepare.js",
+    "dataset:sample": "node scripts/dataset.js sample",
+    "dataset:audit": "node scripts/dataset.js audit",
+    "dataset:export": "node scripts/dataset.js export",
+    "dataset:validate": "node scripts/dataset.js validate",
+    "dataset:features": "node scripts/dataset.js features",
+    "dataset:suggest-labels": "node scripts/dataset.js suggest-labels",
+    "ml:prepare": "node scripts/ml-prepare.js",
+    "ml:train": "python ml/train_model.py --input dataset/output/suggested-features.csv --model-out models/ruminal_model.json --anomaly-out models/anomaly_model.json --metrics-out models/metrics.json",
+    "test": "node --test"
   },
   "author": "svrodela",
   "license": "ISC",
   "dependencies": {
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "firebase-admin": "^13.7.0"
+    "express-rate-limit": "^8.5.2",
+    "firebase-admin": "^13.7.0",
+    "helmet": "^8.2.0",
+    "nodemailer": "^9.0.3"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "supertest": "^7.2.2"
   }
 }

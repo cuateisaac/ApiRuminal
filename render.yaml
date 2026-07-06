@@ -3,7 +3,7 @@ services:
     name: apiruminal
     runtime: node
     plan: free
-    buildCommand: npm install
+    buildCommand: npm install && python3 -m pip install --user -r ml/requirements.txt
     startCommand: npm start
     healthCheckPath: /health
     envVars:
@@ -13,3 +13,15 @@ services:
         sync: false
       - key: API_KEY
         sync: false
+      - key: DASHBOARD_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: RATE_LIMIT_MAX
+        value: 300
+      - key: RATE_LIMIT_WINDOW_MS
+        value: 900000
+      - key: TEMPERATURE_CALIBRATION_OFFSET
+        value: 0
+      - key: PYTHON_BIN
+        value: python3

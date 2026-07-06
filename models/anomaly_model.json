@@ -1,0 +1,4458 @@
+{
+  "schemaVersion": 1,
+  "modelVersion": "isolation_forest-20260705072726",
+  "createdAt": "2026-07-05T07:27:26.566463+00:00",
+  "modelType": "isolation_forest",
+  "featureNames": [
+    "durationSeconds",
+    "recordCount",
+    "avgMagnitude",
+    "magnitudeStdDev",
+    "avgMovementIntensity",
+    "avgTemperature",
+    "minTemperature",
+    "maxTemperature",
+    "avgRollAbs",
+    "maxRollAbs",
+    "avgPitch",
+    "immobilePercent",
+    "lyingPercent",
+    "feverPercent",
+    "hypothermiaPercent",
+    "temperatureRecords"
+  ],
+  "imputeValues": {
+    "durationSeconds": 59.793,
+    "recordCount": 167.0,
+    "avgMagnitude": 0.9,
+    "magnitudeStdDev": 0.463,
+    "avgMovementIntensity": 8.913,
+    "avgTemperature": 39.13,
+    "minTemperature": 38.8,
+    "maxTemperature": 39.77,
+    "avgRollAbs": 28.47,
+    "maxRollAbs": 61.38,
+    "avgPitch": 6.22,
+    "immobilePercent": 93.68,
+    "lyingPercent": 41.05,
+    "feverPercent": 5.59,
+    "hypothermiaPercent": 0.0,
+    "temperatureRecords": 167.0
+  },
+  "nEstimators": 100,
+  "maxSamples": 3,
+  "offset": -0.4180084118898264,
+  "contamination": 0.15,
+  "trees": [
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 1,
+          "threshold": 165.58739297817806,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 9,
+          "threshold": 61.45611872493363,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 10,
+          "threshold": 7.911147842481062,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 10,
+          "threshold": 2.057759759525319,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 5.514251431653504,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 0,
+          "threshold": 59.79974612628988,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 6,
+          "threshold": 38.80346660414027,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 4,
+          "threshold": 2.867148925727343,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 1,
+          "threshold": 159.05425095793524,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 6,
+          "threshold": 38.806925665853235,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 11,
+          "threshold": 68.73712739598818,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 6,
+          "threshold": 38.801162849854144,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 8,
+          "threshold": 28.508820485592963,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 7,
+          "threshold": 39.78442356438503,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 9,
+          "threshold": 36.74456228458274,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 0,
+          "threshold": 59.82933714393665,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 3,
+          "threshold": 0.22240926332111166,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 3,
+          "threshold": 1.6002752981808475,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 11,
+          "threshold": 75.57492613977661,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 0,
+          "threshold": 59.872985447114964,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 5,
+          "threshold": 39.120005189360846,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 9,
+          "threshold": 37.554460115239564,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 8,
+          "threshold": 29.711244335122245,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 8,
+          "threshold": 26.198221755713412,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 12,
+          "threshold": 40.550883645448316,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 2,
+          "threshold": 0.6525263974464905,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 12,
+          "threshold": 19.273549094457902,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 9,
+          "threshold": 61.38412605675995,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 10,
+          "threshold": 1.1435002550481475,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 7,
+          "threshold": 39.774944907765295,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 4,
+          "threshold": 6.42591676373977,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 2,
+          "threshold": 0.6554634433082003,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 15,
+          "threshold": 187.0296224877376,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 7,
+          "threshold": 39.76530024849596,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 15,
+          "threshold": 153.6071520841714,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 2,
+          "threshold": 0.6298397204763633,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 1.8719306375963636,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 7,
+          "threshold": 39.77544138283353,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 1,
+          "threshold": 187.21974093803192,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 11,
+          "threshold": 51.70471008622738,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 6.272675741175087,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 12,
+          "threshold": 55.60857961801153,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 7,
+          "threshold": 39.77384968597754,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 3,
+          "threshold": 0.40423481976170017,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 1,
+          "threshold": 150.3055362940326,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 1,
+          "threshold": 187.3046098283048,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 8,
+          "threshold": 24.20402805693533,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 7,
+          "threshold": 39.77702121515544,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 11,
+          "threshold": 15.188402255868343,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 4,
+          "threshold": 9.260408641804014,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 0,
+          "threshold": 56.81424813230472,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 10,
+          "threshold": 11.463883662062623,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 3,
+          "threshold": 2.0612454392116817,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 10,
+          "threshold": 6.567220275816603,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 8,
+          "threshold": 25.185501628402584,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 2,
+          "threshold": 0.5582332588066626,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 13,
+          "threshold": 5.919222903464136,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 0,
+          "threshold": 56.44188674617104,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 12,
+          "threshold": 97.86324147035519,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 9,
+          "threshold": 59.667035775448596,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 7.287349676550102,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 2,
+          "threshold": 0.3237282225086118,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 11,
+          "threshold": 1.790115782325693,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 13,
+          "threshold": 5.691715185533679,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 7,
+          "threshold": 39.78648078247249,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 11,
+          "threshold": 73.80153786449108,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 15,
+          "threshold": 166.24148622399264,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 4,
+          "threshold": 9.126592693468517,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 3,
+          "threshold": 1.0429557537878629,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 11,
+          "threshold": 25.814983457787772,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 5,
+          "threshold": 39.13386790285163,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 9,
+          "threshold": 61.43607348496521,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 10,
+          "threshold": 1.421339469853451,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 12,
+          "threshold": 81.16740520754934,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 9,
+          "threshold": 46.128837696706555,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 0,
+          "threshold": 59.804485166431014,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 8,
+          "threshold": 30.327827455970233,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 11,
+          "threshold": 29.027258442979456,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 12,
+          "threshold": 66.20109391687488,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 8,
+          "threshold": 18.410739702142852,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 6,
+          "threshold": 38.800327684191956,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 7,
+          "threshold": 39.764837123202476,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 10,
+          "threshold": 6.996386800071597,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 8,
+          "threshold": 28.066619644282575,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 1,
+          "threshold": 168.63723567530383,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 8,
+          "threshold": 53.869919986500726,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 4,
+          "threshold": 8.041765361717957,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 9,
+          "threshold": 61.439992654496955,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 0,
+          "threshold": 59.06896887416154,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 10,
+          "threshold": 8.309362465242188,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 12,
+          "threshold": 77.4230652383636,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 10,
+          "threshold": 4.609783639931302,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 7,
+          "threshold": 39.76267171941722,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 3,
+          "threshold": 1.622089630049516,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 7,
+          "threshold": 39.763708682541626,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 3,
+          "threshold": 1.430797947848507,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 8,
+          "threshold": 16.57944213705457,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 4,
+          "threshold": 9.326947605504488,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 15,
+          "threshold": 162.2692087028498,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 1,
+          "threshold": 183.83982917193316,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 3,
+          "threshold": 1.2991252041637935,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 4,
+          "threshold": 1.7814123976596874,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 11,
+          "threshold": 36.171592607356764,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 5,
+          "threshold": 39.12519476646354,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 15,
+          "threshold": 172.31073760069475,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 13,
+          "threshold": 5.5250660042546915,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 1.085785224287544,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 3,
+          "threshold": 0.5881777854210689,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 12,
+          "threshold": 10.052510076226904,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 12,
+          "threshold": 86.20840639234429,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 13,
+          "threshold": 6.0844752920292935,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 13,
+          "threshold": 5.402387987667994,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 13,
+          "threshold": 5.616935726663051,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 11,
+          "threshold": 62.886817681379085,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 0,
+          "threshold": 51.95370452215199,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 0,
+          "threshold": 59.84148561451755,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 9,
+          "threshold": 29.588365152046727,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 15,
+          "threshold": 168.59664613269112,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 13,
+          "threshold": 6.0879925726051605,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 13,
+          "threshold": 5.540514010809969,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 4.751909500359353,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 2,
+          "threshold": 0.7868658746582331,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 10,
+          "threshold": 5.407051219288474,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 4,
+          "threshold": 9.092681297251163,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 11,
+          "threshold": 34.833305981677505,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 5,
+          "threshold": 39.12618478511117,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 11,
+          "threshold": 32.534534167517734,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 2,
+          "threshold": 0.7454629105212112,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 5,
+          "threshold": 39.13058309475493,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 1,
+          "threshold": 189.73197042836435,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 13,
+          "threshold": 5.450844320295005,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 11,
+          "threshold": 24.568059453503775,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 11,
+          "threshold": 22.20185828043387,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 13,
+          "threshold": 5.798601619207919,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 10,
+          "threshold": 4.51689654054661,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 6,
+          "threshold": 38.808636575997284,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 9,
+          "threshold": 30.04243831459579,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 7,
+          "threshold": 39.762430824247865,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 7,
+          "threshold": 39.78749815363507,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 7,
+          "threshold": 39.7648363493596,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 15,
+          "threshold": 169.48666405001967,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 5,
+          "threshold": 39.13212889139248,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 1,
+          "threshold": 146.3348660428705,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 2,
+          "threshold": 0.8362293904073592,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 9,
+          "threshold": 27.160738644513916,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 5,
+          "threshold": 39.12233871583531,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 7,
+          "threshold": 39.77244016825741,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 4,
+          "threshold": 7.885405588400806,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 7,
+          "threshold": 39.76353291564112,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 3,
+          "threshold": 1.4472934270519693,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 4,
+          "threshold": 4.684056453984767,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 13,
+          "threshold": 5.767540369395064,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 8,
+          "threshold": 31.887679164972038,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 6,
+          "threshold": 38.802918357131574,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 9,
+          "threshold": 40.4512590686075,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 3,
+          "threshold": 0.3651194776288542,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 1,
+          "threshold": 189.68629908221135,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 15,
+          "threshold": 149.98462637094065,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 7.719549158169676,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 4,
+          "threshold": 8.92539096982931,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 7,
+          "threshold": 39.779689407679,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 12,
+          "threshold": 94.74116433166952,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 10,
+          "threshold": 2.085142001472286,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 5,
+          "threshold": 39.125007936314226,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 9,
+          "threshold": 48.18712228335509,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 3,
+          "threshold": 1.7672786548466834,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 9.531735301321092,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 13,
+          "threshold": 6.018495508489104,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 15,
+          "threshold": 151.82214997095156,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 0,
+          "threshold": 59.79639955598062,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 8,
+          "threshold": 44.50904569968462,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 5,
+          "threshold": 39.12115310991649,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 6,
+          "threshold": 38.80852617607144,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 0,
+          "threshold": 50.40298484831663,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 6,
+          "threshold": 38.80751357327124,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 5,
+          "threshold": 39.13524971729263,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 1,
+          "threshold": 164.31621363820332,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 11,
+          "threshold": 94.08097414263594,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 5,
+          "threshold": 39.125813008757675,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 0,
+          "threshold": 48.37234843451053,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 3.919298346599398,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 12,
+          "threshold": 61.21077585236176,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 13,
+          "threshold": 6.280202646821443,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 10,
+          "threshold": 5.997776782442917,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 7,
+          "threshold": 39.781646456706945,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 10,
+          "threshold": 3.7547345221385324,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 2,
+          "threshold": 4.371253551302894,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 6,
+          "threshold": 38.80007625556315,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 9,
+          "threshold": 34.81322788820431,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 1,
+          "threshold": 171.72116141613628,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 10,
+          "threshold": 12.958334628173954,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 1,
+          "threshold": 169.68678625565337,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 0,
+          "threshold": 46.13781266517754,
+          "left": 1,
+          "right": 2,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 2,
+          "featureIndex": 10,
+          "threshold": 11.22662302132499,
+          "left": 3,
+          "right": 4,
+          "samples": 2
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 5,
+          "threshold": 39.13901959727582,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 4,
+          "threshold": 9.213306229598281,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 13,
+          "threshold": 6.239151633557007,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 12,
+          "threshold": 65.1417470840466,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": 0,
+          "featureIndex": 13,
+          "threshold": 5.888065273705289,
+          "left": 1,
+          "right": 4,
+          "samples": 3
+        },
+        {
+          "id": 1,
+          "featureIndex": 2,
+          "threshold": 4.009257757736453,
+          "left": 2,
+          "right": 3,
+          "samples": 2
+        },
+        {
+          "id": 2,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 3,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        },
+        {
+          "id": 4,
+          "featureIndex": -2,
+          "threshold": null,
+          "left": -1,
+          "right": -1,
+          "samples": 1
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "trainingRows": 3,
+    "anomalyRows": 1,
+    "normalRows": 2,
+    "anomalyRate": 0.3333333333333333,
+    "decisionScoreMin": -0.019489215238302993,
+    "decisionScoreMax": 0.07027475308264791,
+    "scoreSampleMin": -0.4374976271281294,
+    "scoreSampleMax": -0.3477336588071785
+  }
+}

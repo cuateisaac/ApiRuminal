@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "modelVersion": "decision_tree-20260705072726",
+  "createdAt": "2026-07-05T07:27:26.566396+00:00",
+  "modelType": "decision_tree",
+  "featureNames": [
+    "durationSeconds",
+    "recordCount",
+    "avgMagnitude",
+    "magnitudeStdDev",
+    "avgMovementIntensity",
+    "avgTemperature",
+    "minTemperature",
+    "maxTemperature",
+    "avgRollAbs",
+    "maxRollAbs",
+    "avgPitch",
+    "immobilePercent",
+    "lyingPercent",
+    "feverPercent",
+    "hypothermiaPercent",
+    "temperatureRecords"
+  ],
+  "classes": [
+    "INACTIVA",
+    "NORMAL",
+    "POSIBLE_POSTRACION"
+  ],
+  "selectedBy": "best_f1_macro_among_portable_models",
+  "metrics": {
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0,
+    "labels": [
+      "INACTIVA",
+      "NORMAL",
+      "POSIBLE_POSTRACION"
+    ],
+    "confusion_matrix": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "classification_report": {
+      "INACTIVA": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "NORMAL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "POSIBLE_POSTRACION": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
+      }
+    }
+  },
+  "tree": {
+    "nodes": [
+      {
+        "id": 0,
+        "featureIndex": 0,
+        "threshold": 52.08600044250488,
+        "left": 1,
+        "right": 2,
+        "probabilities": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "samples": 3
+      },
+      {
+        "id": 1,
+        "featureIndex": -2,
+        "threshold": null,
+        "left": -1,
+        "right": -1,
+        "probabilities": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "samples": 1
+      },
+      {
+        "id": 2,
+        "featureIndex": 8,
+        "threshold": 41.61499881744385,
+        "left": 3,
+        "right": 4,
+        "probabilities": [
+          0.5,
+          0.0,
+          0.5
+        ],
+        "samples": 2
+      },
+      {
+        "id": 3,
+        "featureIndex": -2,
+        "threshold": null,
+        "left": -1,
+        "right": -1,
+        "probabilities": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "samples": 1
+      },
+      {
+        "id": 4,
+        "featureIndex": -2,
+        "threshold": null,
+        "left": -1,
+        "right": -1,
+        "probabilities": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "samples": 1
+      }
+    ]
+  }
+}

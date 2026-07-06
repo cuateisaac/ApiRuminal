@@ -1,0 +1,25 @@
+{
+  "segments": [
+    {
+      "name": "BOLO-001 normal prueba 1",
+      "deviceId": "BOLO-001",
+      "estadoEsperado": "NORMAL",
+      "startAt": "2026-07-02T10:00:00.000Z",
+      "endAt": "2026-07-02T10:10:00.000Z"
+    },
+    {
+      "name": "BOLO-001 inactiva prueba 1",
+      "deviceId": "BOLO-001",
+      "estadoEsperado": "INACTIVA",
+      "startAt": "2026-07-02T10:15:00.000Z",
+      "endAt": "2026-07-02T10:25:00.000Z"
+    },
+    {
+      "name": "BOLO-002 posible postracion prueba 1",
+      "deviceId": "BOLO-002",
+      "estadoEsperado": "POSIBLE_POSTRACION",
+      "startAt": "2026-07-02T10:30:00.000Z",
+      "endAt": "2026-07-02T10:40:00.000Z"
+    }
+  ]
+}

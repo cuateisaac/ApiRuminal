@@ -2,3 +2,16 @@ node_modules/
 .env
 npm-debug.log*
 .DS_Store
+logs/
+tmp/
+output/
+frontend/dist/
+ml/__pycache__/
+dataset/output/
+dataset/labels.json
+dataset/*.csv
+models/*.json
+models/*.joblib
+!models/ruminal_model.json
+!models/anomaly_model.json
+!models/metrics.json
