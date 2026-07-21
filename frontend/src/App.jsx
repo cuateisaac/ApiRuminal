@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBatteryHalf,
   faBell,
-  faChartLine,
   faChartSimple,
   faCheckCircle,
   faCloud,
@@ -34,13 +33,15 @@ import {
   showLoadingAlert,
   showSuccessAlert
 } from './lib/alerts';
-import { AlertPanel } from './components/AlertPanel.jsx';
+import { AiControlPanel } from './components/AiControlPanel.jsx';
 import { AnalysisPanel } from './components/AnalysisPanel.jsx';
+import { AnalysisAssistantPanel } from './components/AnalysisAssistantPanel.jsx';
 import { AssistantPanel } from './components/AssistantPanel.jsx';
+import { DataReporterPanel } from './components/DataReporterPanel.jsx';
 import { DeviceList } from './components/DeviceList.jsx';
 import { EmptyState } from './components/EmptyState.jsx';
-import { HistoryTable } from './components/HistoryTable.jsx';
 import { MetricCard } from './components/MetricCard.jsx';
+import { ModelComplementPanel } from './components/ModelComplementPanel.jsx';
 import { ModelStatusPanel } from './components/ModelStatusPanel.jsx';
 import { SimulatorPanel } from './components/SimulatorPanel.jsx';
 import { StatusPill } from './components/StatusPill.jsx';
@@ -50,16 +51,19 @@ import { TrainingPanel } from './components/TrainingPanel.jsx';
 const STORAGE_KEYS = {
   baseUrl: 'apiruminal.baseUrl',
   dashboardKey: 'apiruminal.dashboardKey',
-  demoMode: 'apiruminal.demoMode'
+  demoMode: 'apiruminal.demoMode',
+  ollamaModel: 'apiruminal.ollamaModel'
 };
 
-const DEFAULT_LIMIT = Number(import.meta.env.VITE_DEFAULT_HISTORY_LIMIT || 120);
-const LIVE_REFRESH_MS = Number(import.meta.env.VITE_LIVE_REFRESH_MS || 5000);
+const DEFAULT_LIMIT = Number(import.meta.env.VITE_DEFAULT_HISTORY_LIMIT || 30);
+const LIVE_REFRESH_MS = Number(import.meta.env.VITE_LIVE_REFRESH_MS || 60000);
+const DASHBOARD_REFRESH_MS = Number(import.meta.env.VITE_DASHBOARD_REFRESH_MS || 120000);
+const DEFAULT_DASHBOARD_KEY = import.meta.env.VITE_DASHBOARD_API_KEY || '';
+const DEFAULT_OLLAMA_MODEL = import.meta.env.VITE_OLLAMA_MODEL || '';
 
 const NAV_SECTIONS = [
   { id: 'overview', label: 'Resumen', icon: faGaugeHigh },
   { id: 'analysis', label: 'Analisis', icon: faChartSimple },
-  { id: 'alerts', label: 'Alertas', icon: faBell },
   { id: 'ai', label: 'IA', icon: faRobot },
   { id: 'data', label: 'Datos', icon: faDatabase },
   { id: 'simulator', label: 'Simulador', icon: faCow }
@@ -88,12 +92,10 @@ function normalizeHistory(payload) {
 }
 
 function describeTrainingResult(payload) {
-  const model = payload?.trainingStatus?.model || {};
   const features = payload?.trainingStatus?.dataset?.features || {};
-  const type = model.modelType || 'modelo';
   const rows = features.totalFeatureRows || 0;
 
-  return `${type} actualizado con ${rows} ventanas de entrenamiento.`;
+  return `Aprendizaje actualizado con ${rows} ventanas de comportamiento.`;
 }
 
 function ModuleNav({ activeSection, onChange }) {
@@ -122,7 +124,7 @@ function AnimalSummary({ selectedDevice, selectedDeviceId, latestRecord, analysi
           <span>Animal seleccionado</span>
           <h1>{selectedDevice ? getDeviceLabel(selectedDevice) : 'Sin seleccion'}</h1>
           <p>
-            {selectedDeviceId || 'N/D'} · SINIIGA {selectedDevice?.siniiga || 'sin asignar'} ·{' '}
+            {selectedDeviceId || 'N/D'} / SINIIGA {selectedDevice?.siniiga || 'sin asignar'} /{' '}
             {selectedDevice?.firmwareVersion || latestRecord?.firmwareVersion || 'firmware no reportado'}
           </p>
         </div>
@@ -137,7 +139,7 @@ function AnimalSummary({ selectedDevice, selectedDeviceId, latestRecord, analysi
       <div className="metric-grid">
         <MetricCard
           label="Temperatura"
-          value={formatMetric(latestRecord.temperature, 1, ' °C')}
+          value={formatMetric(latestRecord.temperature, 1, ' C')}
           helper="Ultima lectura"
           tone={latestRecord.temperature >= 39.5 || latestRecord.temperature <= 37.5 ? 'warning' : 'default'}
           icon={faTemperatureHalf}
@@ -150,7 +152,7 @@ function AnimalSummary({ selectedDevice, selectedDeviceId, latestRecord, analysi
         />
         <MetricCard
           label="Postura"
-          value={`${formatMetric(latestRecord.pitch, 1, '°')} / ${formatMetric(latestRecord.roll, 1, '°')}`}
+          value={`${formatMetric(latestRecord.pitch, 1, ' deg')} / ${formatMetric(latestRecord.roll, 1, ' deg')}`}
           helper="Pitch / Roll"
           icon={faShieldHalved}
         />
@@ -184,7 +186,7 @@ function LiveSummary({ latestRecord, selectedDeviceId, analysis, lastRefresh }) 
         <div>
           <FontAwesomeIcon icon={faTemperatureHalf} />
           <span>Temperatura</span>
-          <strong>{formatMetric(latestRecord.temperature, 1, ' °C')}</strong>
+          <strong>{formatMetric(latestRecord.temperature, 1, ' C')}</strong>
         </div>
         <div>
           <FontAwesomeIcon icon={faGaugeHigh} />
@@ -194,7 +196,7 @@ function LiveSummary({ latestRecord, selectedDeviceId, analysis, lastRefresh }) 
         <div>
           <FontAwesomeIcon icon={faShieldHalved} />
           <span>Postura</span>
-          <strong>{`${formatMetric(latestRecord.pitch, 1, '°')} / ${formatMetric(latestRecord.roll, 1, '°')}`}</strong>
+          <strong>{`${formatMetric(latestRecord.pitch, 1, ' deg')} / ${formatMetric(latestRecord.roll, 1, ' deg')}`}</strong>
         </div>
         <div>
           <FontAwesomeIcon icon={faMagnifyingGlassChart} />
@@ -209,14 +211,16 @@ function LiveSummary({ latestRecord, selectedDeviceId, analysis, lastRefresh }) 
 
 function App() {
   const [baseUrl, setBaseUrl] = useState(() => loadStoredValue(STORAGE_KEYS.baseUrl, DEFAULT_BASE_URL));
-  const [dashboardKey, setDashboardKey] = useState(() => loadStoredValue(STORAGE_KEYS.dashboardKey, ''));
+  const [dashboardKey, setDashboardKey] = useState(() => loadStoredValue(STORAGE_KEYS.dashboardKey, DEFAULT_DASHBOARD_KEY));
   const [demoMode, setDemoMode] = useState(() => loadStoredBoolean(STORAGE_KEYS.demoMode));
+  const [ollamaModel, setOllamaModel] = useState(() => loadStoredValue(STORAGE_KEYS.ollamaModel, DEFAULT_OLLAMA_MODEL));
+  const [ollamaModels, setOllamaModels] = useState([]);
+  const [loadingOllamaModels, setLoadingOllamaModels] = useState(false);
   const [activeSection, setActiveSection] = useState('overview');
   const [devices, setDevices] = useState([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState('');
   const [latest, setLatest] = useState(null);
   const [history, setHistory] = useState([]);
-  const [historyNextCursor, setHistoryNextCursor] = useState(null);
   const [analysis, setAnalysis] = useState(null);
   const [mlStatus, setMlStatus] = useState(null);
   const [health, setHealth] = useState(null);
@@ -224,15 +228,20 @@ function App() {
   const [historyLimit, setHistoryLimit] = useState(DEFAULT_LIMIT);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [loadingMoreHistory, setLoadingMoreHistory] = useState(false);
   const [training, setTraining] = useState(false);
   const [lastTrainingRun, setLastTrainingRun] = useState(null);
   const [error, setError] = useState('');
   const [lastRefresh, setLastRefresh] = useState(null);
   const selectedDeviceIdRef = useRef('');
 
-  const api = useMemo(() => createApiClient({ baseUrl, dashboardKey, demoMode }), [baseUrl, dashboardKey, demoMode]);
+  const api = useMemo(() => createApiClient({
+    baseUrl,
+    dashboardKey,
+    demoMode,
+    assistantModel: ollamaModel
+  }), [baseUrl, dashboardKey, demoMode, ollamaModel]);
 
   const selectedDevice = useMemo(
     () => devices.find((device) => getDeviceId(device) === selectedDeviceId) || null,
@@ -271,7 +280,6 @@ function App() {
 
       setLatest(lastPayload?.data || null);
       setHistory(normalizeHistory(historyPayload));
-      setHistoryNextCursor(historyPayload?.nextCursor || null);
       setAnalysis(analysisPayload || null);
       setLastRefresh(new Date());
 
@@ -292,7 +300,24 @@ function App() {
     }
   }, [api, historyLimit]);
 
-  const loadDashboard = useCallback(async (signal, { showAlert = false, reason = 'Cargando panel' } = {}) => {
+  const loadLatestOnly = useCallback(async (deviceId, signal) => {
+    if (!deviceId) return;
+
+    try {
+      const payload = await api.lastTelemetry(deviceId, signal);
+      setLatest(payload?.data || null);
+      setLastRefresh(new Date());
+    } catch (loadError) {
+      if (loadError.name !== 'AbortError') {
+        setError(loadError.message || 'No se pudo cargar la ultima lectura');
+      }
+    }
+  }, [api]);
+
+  const loadDashboard = useCallback(async (
+    signal,
+    { showAlert = false, reason = 'Cargando panel', loadDeviceDetails = true } = {}
+  ) => {
     setLoading(true);
     setError('');
 
@@ -318,13 +343,14 @@ function App() {
       setDevices(deviceList);
       setSelectedDeviceId(nextSelectedId || '');
 
-      if (nextSelectedId) {
+      if (nextSelectedId && loadDeviceDetails) {
         await loadDeviceSnapshot(nextSelectedId, signal);
       } else {
-        setLatest(null);
-        setHistory([]);
-        setHistoryNextCursor(null);
-        setAnalysis(null);
+        if (!nextSelectedId) {
+          setLatest(null);
+          setHistory([]);
+          setAnalysis(null);
+        }
       }
 
       setLastRefresh(new Date());
@@ -359,8 +385,8 @@ function App() {
 
     const interval = window.setInterval(() => {
       const controller = new AbortController();
-      loadDashboard(controller.signal);
-    }, 30000);
+      loadDashboard(controller.signal, { loadDeviceDetails: false });
+    }, DASHBOARD_REFRESH_MS);
 
     return () => window.clearInterval(interval);
   }, [autoRefresh, loadDashboard]);
@@ -369,11 +395,45 @@ function App() {
     if (!autoRefresh || !selectedDeviceId) return undefined;
 
     const interval = window.setInterval(() => {
-      loadDeviceSnapshot(selectedDeviceIdRef.current);
+      loadLatestOnly(selectedDeviceIdRef.current);
     }, LIVE_REFRESH_MS);
 
     return () => window.clearInterval(interval);
-  }, [autoRefresh, loadDeviceSnapshot, selectedDeviceId]);
+  }, [autoRefresh, loadLatestOnly, selectedDeviceId]);
+
+  useEffect(() => {
+    if (!settingsOpen) return undefined;
+
+    const controller = new AbortController();
+    setLoadingOllamaModels(true);
+
+    if (typeof api.assistantModels !== 'function') {
+      setOllamaModels([]);
+      setLoadingOllamaModels(false);
+      return () => controller.abort();
+    }
+
+    api.assistantModels(controller.signal)
+      .then((payload) => {
+        const models = Array.isArray(payload?.models)
+          ? payload.models.map((model) => model.name).filter(Boolean)
+          : [];
+
+        setOllamaModels(models);
+
+        if (!ollamaModel && payload?.currentModel) {
+          setOllamaModel(payload.currentModel);
+        }
+      })
+      .catch(() => {
+        setOllamaModels([]);
+      })
+      .finally(() => {
+        setLoadingOllamaModels(false);
+      });
+
+    return () => controller.abort();
+  }, [api, ollamaModel, settingsOpen]);
 
   function handleSaveSettings(event) {
     event.preventDefault();
@@ -381,6 +441,7 @@ function App() {
     window.localStorage.setItem(STORAGE_KEYS.baseUrl, baseUrl);
     window.localStorage.setItem(STORAGE_KEYS.dashboardKey, dashboardKey);
     window.localStorage.setItem(STORAGE_KEYS.demoMode, String(demoMode));
+    window.localStorage.setItem(STORAGE_KEYS.ollamaModel, ollamaModel);
     setSettingsOpen(false);
     closeLoadingAlert();
     showSuccessAlert('Configuracion guardada', 'Actualiza el panel para aplicar cambios');
@@ -397,35 +458,12 @@ function App() {
     loadDeviceSnapshot(deviceId, undefined, { showAlert: true });
   }
 
-  async function handleLoadMoreHistory() {
-    if (!selectedDeviceId || !historyNextCursor) return;
-
-    setLoadingMoreHistory(true);
-    setError('');
-    showLoadingAlert('Cargando historial', 'Consultando mas registros...');
-
-    try {
-      const payload = await api.history(selectedDeviceId, historyLimit, undefined, historyNextCursor);
-      setHistory((current) => [...current, ...normalizeHistory(payload)]);
-      setHistoryNextCursor(payload?.nextCursor || null);
-      closeLoadingAlert();
-      showSuccessAlert('Historial actualizado', 'Se cargaron mas registros');
-    } catch (loadError) {
-      const message = loadError.message || 'No se pudo cargar mas historial';
-      setError(message);
-      closeLoadingAlert();
-      showErrorAlert('Error al cargar historial', message);
-    } finally {
-      setLoadingMoreHistory(false);
-    }
-  }
-
   async function handleTrainModel() {
     if (training) return;
 
     setTraining(true);
     setError('');
-    showLoadingAlert('Entrenando modelo', 'Consultando la base de datos, generando features y actualizando el modelo...');
+    showLoadingAlert('Entrenando IA', 'Consultando registros, preparando ventanas y actualizando el aprendizaje...');
 
     try {
       const payload = await api.trainModel({
@@ -448,7 +486,7 @@ function App() {
       }
 
       closeLoadingAlert();
-      showSuccessAlert('Modelo actualizado', describeTrainingResult(payload));
+      showSuccessAlert('IA actualizada', describeTrainingResult(payload));
     } catch (trainingError) {
       const message = trainingError.message || 'No se pudo entrenar el modelo';
       setError(message);
@@ -480,27 +518,27 @@ function App() {
   const healthTone = health?.status === 'ok' && !error ? 'normal' : 'critical';
 
   function renderActiveSection() {
-    if (!loading && !devices.length) {
+    if (!loading && !devices.length && !['ai', 'data', 'simulator'].includes(activeSection)) {
       return (
         <EmptyState
           title="Aun no hay dispositivos registrados"
-          detail="Cuando una ESP32 envie telemetria, el animal aparecera aqui con su historial, estado y alertas."
+          detail="Cuando una ESP32 envie telemetria, el animal aparecera aqui con su historial, estado y analisis."
         />
       );
     }
 
     if (activeSection === 'analysis') {
-      return <AnalysisPanel analysis={analysis} />;
-    }
-
-    if (activeSection === 'alerts') {
       return (
-        <AlertPanel
-          analysis={analysis}
-          api={api}
-          deviceId={selectedDeviceId}
-          historyLimit={historyLimit}
-        />
+        <>
+          <AnalysisPanel analysis={analysis} />
+          <AnalysisAssistantPanel
+            api={api}
+            deviceId={selectedDeviceId}
+            deviceLabel={selectedDevice ? getDeviceLabel(selectedDevice) : selectedDeviceId}
+            historyLimit={historyLimit}
+            model={ollamaModel}
+          />
+        </>
       );
     }
 
@@ -514,31 +552,15 @@ function App() {
             training={training}
           />
           <ModelStatusPanel status={mlStatus} />
-          <AssistantPanel
-            analysis={analysis}
-            api={api}
-            deviceId={selectedDeviceId}
-            historyLimit={historyLimit}
-          />
+          <ModelComplementPanel api={api} status={mlStatus} />
+          <AiControlPanel api={api} />
         </>
       );
     }
 
     if (activeSection === 'data') {
       return (
-        <>
-          <section className="charts-grid">
-            <TimeSeriesChart title="Temperatura ruminal" unit="°C" points={tempPoints} color="#b43b3b" />
-            <TimeSeriesChart title="Magnitud de movimiento" points={magnitudePoints} color="#1b7f5a" />
-            <TimeSeriesChart title="Inclinacion lateral" unit="°" points={rollPoints} color="#397768" />
-          </section>
-          <HistoryTable
-            records={history}
-            hasMore={Boolean(historyNextCursor)}
-            onLoadMore={handleLoadMoreHistory}
-            loadingMore={loadingMoreHistory}
-          />
-        </>
+        <DataReporterPanel api={api} />
       );
     }
 
@@ -558,9 +580,9 @@ function App() {
           <MetricCard label="Con senal" value={fleetStats.withSignal} helper="RSSI disponible" icon={faWifi} />
           <MetricCard label="Con temperatura" value={fleetStats.withTemp} helper="Lecturas termicas" icon={faTemperatureHalf} />
           <MetricCard
-            label="Modelo IA"
-            value={mlStatus?.modelReady ? 'Activo' : 'Pendiente'}
-            helper={mlStatus?.model?.modelType || 'Estado del modelo'}
+            label="IA de monitoreo"
+            value={mlStatus?.modelReady ? 'Activo' : 'Sin entrenar'}
+            helper="Estado del aprendizaje"
             icon={faMicrochip}
           />
         </section>
@@ -580,9 +602,9 @@ function App() {
         />
 
         <section className="charts-grid">
-          <TimeSeriesChart title="Temperatura ruminal" unit="°C" points={tempPoints} color="#b43b3b" />
+          <TimeSeriesChart title="Temperatura ruminal" unit="C" points={tempPoints} color="#b43b3b" />
           <TimeSeriesChart title="Magnitud de movimiento" points={magnitudePoints} color="#1b7f5a" />
-          <TimeSeriesChart title="Inclinacion lateral" unit="°" points={rollPoints} color="#397768" />
+          <TimeSeriesChart title="Inclinacion lateral" unit="deg" points={rollPoints} color="#397768" />
         </section>
       </>
     );
@@ -603,7 +625,7 @@ function App() {
 
         <div className="topbar-actions">
           <StatusPill tone={healthTone}>
-            {demoMode ? 'Demo local' : health?.status === 'ok' ? 'API activa' : 'API sin conexion'}
+            {demoMode ? 'Datos locales' : health?.status === 'ok' ? 'API activa' : 'API sin conexion'}
           </StatusPill>
           <span className="refresh-time">
             {lastRefresh ? `Actualizado ${formatDateTime(lastRefresh.toISOString())}` : 'Esperando datos'}
@@ -654,7 +676,7 @@ function App() {
                 <strong>Fuente de datos</strong>
               </div>
               <button className="icon-button" onClick={() => setSettingsOpen(false)} type="button" aria-label="Cerrar">
-                ×
+                x
               </button>
             </div>
 
@@ -666,17 +688,17 @@ function App() {
             <label className="field">
               <span>Dashboard key opcional</span>
               <input
+                aria-label="Dashboard key"
                 value={dashboardKey}
                 onChange={(event) => setDashboardKey(event.target.value)}
                 type="password"
-                placeholder="x-dashboard-key"
               />
             </label>
 
             <label className="toggle-row">
               <span>
-                <strong>Modo demo local</strong>
-                <small>Usa datos simulados; el chat, alertas e IA intentan usar la URL base local.</small>
+                <strong>Modo local</strong>
+                <small>Usa una fuente local de datos para operar sin conexion al API.</small>
               </span>
               <input
                 checked={demoMode}
@@ -695,6 +717,31 @@ function App() {
               </select>
             </label>
 
+            <label className="field">
+              <span>Modelo de Ollama</span>
+              <select
+                disabled={loadingOllamaModels}
+                onChange={(event) => setOllamaModel(event.target.value)}
+                value={ollamaModel}
+              >
+                <option value="">Predeterminado del API</option>
+                {loadingOllamaModels ? (
+                  <option value="" disabled>Cargando modelos...</option>
+                ) : null}
+                {!loadingOllamaModels && !ollamaModels.length ? (
+                  <option value="" disabled>No hay modelos detectados</option>
+                ) : null}
+                {ollamaModels.map((model) => (
+                  <option key={model} value={model}>{model}</option>
+                ))}
+              </select>
+              <small>
+                {loadingOllamaModels
+                  ? 'Cargando modelos locales...'
+                  : 'Modelos instalados en Ollama disponibles para el asistente.'}
+              </small>
+            </label>
+
             <div className="dialog-actions">
               <button className="ghost-button" onClick={() => setSettingsOpen(false)} type="button">
                 Cancelar
@@ -706,6 +753,16 @@ function App() {
           </form>
         </div>
       ) : null}
+
+      <AssistantPanel
+        api={api}
+        deviceId={selectedDeviceId}
+        historyLimit={historyLimit}
+        model={ollamaModel}
+        onClose={() => setAssistantOpen(false)}
+        onToggle={() => setAssistantOpen((value) => !value)}
+        open={assistantOpen}
+      />
     </div>
   );
 }

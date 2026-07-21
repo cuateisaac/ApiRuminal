@@ -4,7 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
-const { checkFirestore } = require('./firebase');
+const { checkDatabase } = require('./db/postgres');
 const livestockRoutes = require('./routes/livestock');
 
 const app = express();
@@ -41,15 +41,23 @@ function readPositiveInteger(value, fallback) {
   return Number.isInteger(number) && number > 0 ? number : fallback;
 }
 
+function readBoolean(value) {
+  return ['1', 'true', 'yes', 'on'].includes(String(value || '').trim().toLowerCase());
+}
+
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(cors(buildCorsOptions()));
-app.use(rateLimit({
-  windowMs: readPositiveInteger(process.env.RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
-  max: readPositiveInteger(process.env.RATE_LIMIT_MAX, 300),
-  standardHeaders: true,
-  legacyHeaders: false
-}));
+
+if (readBoolean(process.env.RATE_LIMIT_ENABLED) && !readBoolean(process.env.RATE_LIMIT_DISABLED)) {
+  app.use(rateLimit({
+    windowMs: readPositiveInteger(process.env.RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
+    max: readPositiveInteger(process.env.RATE_LIMIT_MAX, 300),
+    standardHeaders: true,
+    legacyHeaders: false
+  }));
+}
+
 app.use(express.json({ limit: '256kb' }));
 
 app.get('/', (req, res) => {
@@ -83,19 +91,19 @@ app.get('/health', (req, res) => {
 
 app.get('/ready', async (req, res) => {
   try {
-    const firestore = await checkFirestore();
+    const database = await checkDatabase();
 
     return res.json({
       status: 'ok',
       service: 'livestock-ruminal-api',
-      firestore,
+      database,
       timestamp: new Date().toISOString()
     });
   } catch (error) {
     return res.status(503).json({
       status: 'error',
       service: 'livestock-ruminal-api',
-      firestore: {
+      database: {
         reachable: false
       },
       message: error.message,

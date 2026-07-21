@@ -8,6 +8,7 @@ const DEFAULT_FILES = {
   validationReport: path.join('dataset', 'output', 'suggested-validation-report.json'),
   model: path.join('models', 'ruminal_model.json'),
   anomalyModel: path.join('models', 'anomaly_model.json'),
+  supervisedModels: path.join('models', 'supervised_models.pkl'),
   metrics: path.join('models', 'metrics.json')
 };
 
@@ -73,10 +74,12 @@ function buildTrainingStatus() {
   const suggestedFeaturesCsv = fileStatus(DEFAULT_FILES.suggestedFeaturesCsv);
   const model = readJsonIfExists(process.env.ML_MODEL_PATH || DEFAULT_FILES.model);
   const anomalyModel = readJsonIfExists(process.env.ANOMALY_MODEL_PATH || DEFAULT_FILES.anomalyModel);
+  const supervisedModels = fileStatus(process.env.SUPERVISED_MODELS_PATH || DEFAULT_FILES.supervisedModels);
   const metrics = readJsonIfExists(DEFAULT_FILES.metrics);
   const featureRows = suggestedFeatures.data?.totalFeatureRows || 0;
   const modelReady = model.exists && !model.parseError;
   const anomalyReady = anomalyModel.exists && !anomalyModel.parseError;
+  const supervisedModelsReady = supervisedModels.exists;
   const featuresReady = suggestedFeatures.exists && suggestedFeaturesCsv.exists && featureRows > 0;
 
   return {
@@ -85,6 +88,7 @@ function buildTrainingStatus() {
     readyForManualTraining: featuresReady,
     modelReady,
     anomalyReady,
+    supervisedModelsReady,
     nextStep: modelReady
       ? 'model_available'
       : featuresReady
@@ -96,7 +100,6 @@ function buildTrainingStatus() {
         path: suggestedLabels.path,
         updatedAt: suggestedLabels.updatedAt || null,
         labelType: suggestedLabels.data?.labelType || null,
-        needsHumanReview: suggestedLabels.data?.status === 'needs_human_review',
         totalInputRecords: suggestedLabels.data?.totalInputRecords || 0,
         trainingReadySegments: suggestedLabels.data?.trainingReadySegments || 0,
         labels: labelsFromObject(suggestedLabels.data?.labels)
@@ -141,6 +144,12 @@ function buildTrainingStatus() {
       contamination: anomalyModel.data?.contamination ?? null,
       metrics: anomalyModel.data?.metrics || null
     },
+    supervisedModels: {
+      exists: supervisedModels.exists,
+      path: supervisedModels.path,
+      updatedAt: supervisedModels.updatedAt || null,
+      size: supervisedModels.size || null
+    },
     metrics: {
       exists: metrics.exists,
       path: metrics.path,
@@ -148,7 +157,9 @@ function buildTrainingStatus() {
       splitMode: metrics.data?.splitMode || null,
       trainRows: metrics.data?.trainRows || 0,
       testRows: metrics.data?.testRows || 0,
-      selectedPortableModel: metrics.data?.selectedPortableModel || null
+      selectedPortableModel: metrics.data?.selectedPortableModel || null,
+      classDistribution: metrics.data?.classDistribution || {},
+      models: metrics.data?.models || {}
     },
     commands: {
       prepare: 'npm run ml:prepare',

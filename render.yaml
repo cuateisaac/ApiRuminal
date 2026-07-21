@@ -9,7 +9,13 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: FIREBASE_KEY
+      - key: DATABASE_URL
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
         sync: false
       - key: API_KEY
         sync: false

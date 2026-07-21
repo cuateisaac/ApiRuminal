@@ -1,6 +1,6 @@
 import { createDemoApiClient } from './demoData';
 
-const DEFAULT_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://apiruminal.onrender.com';
+const DEFAULT_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.monitorruminal.com';
 
 function trimBaseUrl(value) {
   return String(value || '').trim().replace(/\/+$/, '');
@@ -35,7 +35,10 @@ async function requestJson(baseUrl, path, { params, dashboardKey, signal } = {})
 
   if (!response.ok) {
     const message = payload?.message || `HTTP ${response.status}`;
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    error.payload = payload;
+    throw error;
   }
 
   return payload;
@@ -61,17 +64,26 @@ async function postJson(baseUrl, path, body, { dashboardKey, signal } = {}) {
 
   if (!response.ok) {
     const message = payload?.message || `HTTP ${response.status}`;
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    error.payload = payload;
+    throw error;
   }
 
   return payload;
 }
 
-export function createApiClient({ baseUrl, dashboardKey, demoMode = false }) {
+export function createApiClient({ baseUrl, dashboardKey, demoMode = false, assistantModel = '' }) {
   const url = trimBaseUrl(baseUrl || DEFAULT_BASE_URL);
 
+  function withAssistantModel(body) {
+    return assistantModel
+      ? { ...(body || {}), model: body?.model || assistantModel }
+      : body || {};
+  }
+
   if (demoMode) {
-    return createDemoApiClient({ assistantBaseUrl: url, dashboardKey });
+    return createDemoApiClient({ assistantBaseUrl: url, dashboardKey, assistantModel });
   }
 
   return {
@@ -94,6 +106,25 @@ export function createApiClient({ baseUrl, dashboardKey, demoMode = false }) {
         signal
       }),
     mlStatus: (signal) => requestJson(url, '/livestock/ml/status', { dashboardKey, signal }),
+    assistantModels: (signal) => requestJson(url, '/livestock/assistant/models', { dashboardKey, signal }),
+    aiAnomalies: (signal) => requestJson(url, '/livestock/ai/anomalies', { dashboardKey, signal }),
+    aiLabels: (signal) => requestJson(url, '/livestock/ai/labels', { dashboardKey, signal }),
+    aiModelComparison: (deviceId, limit = 120, signal) =>
+      requestJson(url, `/livestock/ai/model-comparison/${encodeURIComponent(deviceId)}`, {
+        params: { limit },
+        dashboardKey,
+        signal
+      }),
+    modelInterpretation: (body, signal) =>
+      postJson(url, '/livestock/ai/models/interpretation', withAssistantModel(body), {
+        dashboardKey,
+        signal
+      }),
+    labelAnomaly: (body, signal) =>
+      postJson(url, '/livestock/ai/anomalies/label', body || {}, {
+        dashboardKey,
+        signal
+      }),
     trainModel: (body, signal) =>
       postJson(url, '/livestock/ml/train', body || {}, {
         dashboardKey,
@@ -110,7 +141,12 @@ export function createApiClient({ baseUrl, dashboardKey, demoMode = false }) {
         signal
       }),
     assistant: (deviceId, body, signal) =>
-      postJson(url, `/livestock/assistant/${encodeURIComponent(deviceId)}`, body, {
+      postJson(url, `/livestock/assistant/${encodeURIComponent(deviceId)}`, withAssistantModel(body), {
+        dashboardKey,
+        signal
+      }),
+    assistantGlobal: (body, signal) =>
+      postJson(url, '/livestock/assistant', withAssistantModel(body), {
         dashboardKey,
         signal
       })

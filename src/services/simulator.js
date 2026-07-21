@@ -1,7 +1,15 @@
 const { ValidationError, normalizeText, validateDeviceId } = require('../utils/validation');
 
-const SCENARIOS = new Set(['normal', 'inactiva', 'postracion', 'anomalia']);
-const DEFAULT_API_URL = 'https://apiruminal.onrender.com';
+const SCENARIOS = new Set([
+  'normal',
+  'inactiva',
+  'postracion',
+  'temperatura_alta',
+  'temperatura_baja',
+  'anomalia',
+  'ciclo'
+]);
+const DEFAULT_API_URL = 'https://api.monitorruminal.com';
 
 function readPositiveInteger(value, fallback, fieldName) {
   const number = value === undefined || value === null || value === ''
@@ -18,11 +26,23 @@ function readPositiveInteger(value, fallback, fieldName) {
 function readScenario(value) {
   const scenario = String(value || 'normal').trim().toLowerCase();
 
-  if (!SCENARIOS.has(scenario)) {
-    throw new ValidationError('scenario debe ser normal, inactiva, postracion o anomalia');
+  if (!scenario || scenario.length > 80 || !/^[a-z0-9_-]+$/i.test(scenario)) {
+    throw new ValidationError('scenario no es valido');
   }
 
   return scenario;
+}
+
+function readNonNegativeInteger(value, fallback, fieldName) {
+  const number = value === undefined || value === null || value === ''
+    ? fallback
+    : Number(value);
+
+  if (!Number.isInteger(number) || number < 0) {
+    throw new ValidationError(`${fieldName} debe ser un entero no negativo`);
+  }
+
+  return number;
 }
 
 function readStartAt(value) {
@@ -43,12 +63,45 @@ function round(value, decimals = 3) {
   return Number(value.toFixed(decimals));
 }
 
+function toIsoDate(value) {
+  if (!value) return null;
+  if (value instanceof Date) return value.toISOString();
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 function wave(index, size = 6) {
   return Math.sin((index / size) * Math.PI * 2);
 }
 
+function effectiveScenario(scenario, index) {
+  if (scenario !== 'ciclo') {
+    return scenario;
+  }
+
+  const phase = Math.floor(index / 30) % 3;
+
+  if (phase === 1) {
+    return 'inactiva';
+  }
+
+  if (phase === 2) {
+    return 'postracion';
+  }
+
+  return 'normal';
+}
+
+function baseScenario(scenario) {
+  return SCENARIOS.has(scenario) ? scenario : 'anomalia';
+}
+
 function scenarioValues(scenario, index) {
-  if (scenario === 'inactiva') {
+  const effective = baseScenario(scenario);
+
+  if (effective === 'inactiva') {
     return {
       ax: round(0.04 + wave(index, 10) * 0.004),
       ay: round(0.03 + wave(index, 9) * 0.004),
@@ -60,7 +113,7 @@ function scenarioValues(scenario, index) {
     };
   }
 
-  if (scenario === 'postracion') {
+  if (effective === 'postracion') {
     return {
       ax: round(0.05 + wave(index, 10) * 0.004),
       ay: round(0.08 + wave(index, 9) * 0.005),
@@ -72,7 +125,7 @@ function scenarioValues(scenario, index) {
     };
   }
 
-  if (scenario === 'anomalia') {
+  if (effective === 'anomalia') {
     const direction = index % 2 === 0 ? 1 : -1;
 
     return {
@@ -83,6 +136,30 @@ function scenarioValues(scenario, index) {
       pitch: round(direction * (58 + Math.abs(wave(index, 4)) * 20), 2),
       roll: round(-direction * (72 + Math.abs(wave(index, 5)) * 18), 2),
       temperature: round(index % 5 === 0 ? 40.6 : 37.9 + wave(index, 6) * 0.35, 2)
+    };
+  }
+
+  if (effective === 'temperatura_alta') {
+    return {
+      ax: round(0.2 + wave(index, 5) * 0.08),
+      ay: round(0.12 + wave(index, 7) * 0.08),
+      az: round(9.45 + wave(index, 9) * 0.18),
+      magnitud: round(9.6 + wave(index, 6) * 0.24),
+      pitch: round(-2 + wave(index, 8) * 6, 2),
+      roll: round(-4 + wave(index, 10) * 8, 2),
+      temperature: round(40.1 + Math.abs(wave(index, 8)) * 0.9, 2)
+    };
+  }
+
+  if (effective === 'temperatura_baja') {
+    return {
+      ax: round(0.16 + wave(index, 5) * 0.06),
+      ay: round(0.1 + wave(index, 7) * 0.05),
+      az: round(9.5 + wave(index, 9) * 0.14),
+      magnitud: round(9.55 + wave(index, 6) * 0.22),
+      pitch: round(-1 + wave(index, 8) * 5, 2),
+      roll: round(-3 + wave(index, 10) * 7, 2),
+      temperature: round(35.6 + wave(index, 8) * 0.35, 2)
     };
   }
 
@@ -97,15 +174,17 @@ function scenarioValues(scenario, index) {
   };
 }
 
-function buildRecords({ deviceId, animalId, siniiga, scenario, records, intervalSeconds, startAt }) {
+function buildRecords({ deviceId, animalId, siniiga, scenario, records, intervalSeconds, startAt, sampleIndex }) {
   return Array.from({ length: records }, (_, index) => {
     const receivedAt = new Date(startAt.getTime() + index * intervalSeconds * 1000);
+    const absoluteIndex = sampleIndex + index;
+    const behaviorState = effectiveScenario(scenario, absoluteIndex);
 
     return {
       deviceId,
       animalId,
       siniiga,
-      ...scenarioValues(scenario, index),
+      ...scenarioValues(behaviorState, absoluteIndex),
       temperatureCalibrated: true,
       temperatureCalibrationOffset: 0,
       temperatureSource: 'simulador-virtual',
@@ -114,26 +193,19 @@ function buildRecords({ deviceId, animalId, siniiga, scenario, records, interval
       firmwareVersion: 'bolo-virtual-1.0.0',
       source: 'virtual-simulator',
       scenario,
+      behaviorState,
+      sampleIndex: absoluteIndex,
       receivedAt
     };
   });
 }
 
-async function commitInChunks(db, writes, chunkSize = 450) {
-  for (let index = 0; index < writes.length; index += chunkSize) {
-    const batch = db.batch();
-    writes.slice(index, index + chunkSize).forEach((write) => {
-      batch.set(write.ref, write.data, write.options);
-    });
-    await batch.commit();
-  }
-}
-
-async function generateVirtualTelemetry({ db, body = {} }) {
+async function generateVirtualTelemetry({ repository, body = {} }) {
   const deviceId = validateDeviceId(body.deviceId || 'BOLO-VIRTUAL-001');
   const scenario = readScenario(body.scenario);
   const records = Math.min(readPositiveInteger(body.records, 120, 'records'), 1000);
   const intervalSeconds = Math.min(readPositiveInteger(body.intervalSeconds, 5, 'intervalSeconds'), 3600);
+  const sampleIndex = readNonNegativeInteger(body.sampleIndex, 0, 'sampleIndex');
   const startAt = readStartAt(body.startAt);
   const animalId = normalizeText(body.animalId, 'animalId', { maxLength: 80 }) || `VACA-${deviceId}`;
   const siniiga = normalizeText(body.siniiga, 'siniiga', { maxLength: 80 }) || `SIM-${deviceId}`;
@@ -144,10 +216,11 @@ async function generateVirtualTelemetry({ db, body = {} }) {
     scenario,
     records,
     intervalSeconds,
-    startAt
+    startAt,
+    sampleIndex
   });
 
-  if (!db) {
+  if (!repository) {
     return sendTelemetryToApi({
       telemetry,
       deviceId,
@@ -157,29 +230,13 @@ async function generateVirtualTelemetry({ db, body = {} }) {
     });
   }
 
-  const deviceRef = db.collection('livestock').doc(deviceId);
-  const telemetryCollection = deviceRef.collection('telemetry');
-  const writes = telemetry.map((record) => ({
-    ref: telemetryCollection.doc(),
-    data: record
-  }));
-  const lastTelemetry = telemetry.at(-1);
+  const saved = [];
 
-  writes.push({
-    ref: deviceRef,
-    data: {
-      deviceId,
-      animalId,
-      siniiga,
-      lastSeenAt: lastTelemetry.receivedAt,
-      virtual: true,
-      virtualScenario: scenario,
-      lastTelemetry
-    },
-    options: { merge: true }
-  });
+  for (const record of telemetry) {
+    saved.push(await repository.insertTelemetry(record));
+  }
 
-  await commitInChunks(db, writes);
+  const lastTelemetry = saved.at(-1) || telemetry.at(-1);
 
   return {
     status: 'ok',
@@ -187,9 +244,11 @@ async function generateVirtualTelemetry({ db, body = {} }) {
     animalId,
     siniiga,
     scenario,
+    behaviorState: lastTelemetry?.behaviorState || scenario,
     recordsCreated: telemetry.length,
-    startAt: telemetry[0]?.receivedAt.toISOString() || null,
-    endAt: lastTelemetry?.receivedAt.toISOString() || null,
+    lastTelemetry,
+    startAt: toIsoDate(telemetry[0]?.receivedAt),
+    endAt: toIsoDate(lastTelemetry?.receivedAt),
     message: 'Bolo virtual generado correctamente'
   };
 }
@@ -235,9 +294,11 @@ async function sendTelemetryToApi({ telemetry, deviceId, animalId, siniiga, scen
     animalId,
     siniiga,
     scenario,
+    behaviorState: telemetry.at(-1)?.behaviorState || scenario,
     recordsCreated: telemetry.length,
     source: 'api',
     apiUrl: baseUrl,
+    lastTelemetry: telemetry.at(-1) || null,
     startAt: telemetry[0]?.receivedAt.toISOString() || null,
     endAt: telemetry.at(-1)?.receivedAt.toISOString() || null,
     message: 'Bolo virtual generado por API'

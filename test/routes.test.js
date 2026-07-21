@@ -9,7 +9,8 @@ function clearAppCache() {
   [
     'src/server.js',
     'src/routes/livestock.js',
-    'src/firebase.js',
+    'src/db/postgres.js',
+    'src/repositories/livestockRepository.js',
     'src/middleware/apiKey.js',
     'src/utils/validation.js'
   ].forEach((file) => {
@@ -18,113 +19,150 @@ function clearAppCache() {
   });
 }
 
-function loadApp(firebaseMock, env = {}) {
+function mockModule(file, exports) {
+  const modulePath = path.join(rootDir, file);
+  require.cache[require.resolve(modulePath)] = {
+    id: modulePath,
+    filename: modulePath,
+    loaded: true,
+    exports
+  };
+}
+
+function loadApp({ databaseMock, repositoryMock }, env = {}) {
   clearAppCache();
 
-  ['API_KEY', 'DASHBOARD_API_KEY', 'FIREBASE_KEY', 'CORS_ORIGINS'].forEach((key) => {
+  ['API_KEY', 'DASHBOARD_API_KEY', 'CORS_ORIGINS', 'DATABASE_URL'].forEach((key) => {
     delete process.env[key];
   });
-  Object.assign(process.env, env);
+  Object.assign(process.env, {
+    API_KEY: '',
+    DASHBOARD_API_KEY: '',
+    CORS_ORIGINS: '',
+    DATABASE_URL: ''
+  }, env);
 
-  const firebasePath = path.join(rootDir, 'src/firebase.js');
-  require.cache[require.resolve(firebasePath)] = {
-    id: firebasePath,
-    filename: firebasePath,
-    loaded: true,
-    exports: firebaseMock
-  };
+  mockModule('src/db/postgres.js', databaseMock);
+  mockModule('src/repositories/livestockRepository.js', repositoryMock);
 
   return require(path.join(rootDir, 'src/server.js'));
 }
 
-function createNoopFirebaseMock() {
+function createNoopRepository() {
   return {
-    checkFirestore: async () => ({ reachable: true, sampleSize: 0 }),
-    getDb: () => {
-      throw new Error('Firestore no deberia llamarse en esta prueba');
+    insertTelemetry: async () => {
+      throw new Error('No debe escribir telemetria');
     },
-    getFieldValue: () => ({
-      serverTimestamp: () => ({ __type: 'serverTimestamp' })
-    })
+    listDevices: async () => {
+      throw new Error('No debe listar dispositivos');
+    },
+    getLastTelemetry: async () => null,
+    getTelemetryHistory: async () => ({
+      status: 'ok',
+      total: 0,
+      limit: 100,
+      nextCursor: null,
+      data: []
+    }),
+    getNotificationState: async () => null,
+    saveNotificationState: async () => {}
   };
 }
 
-function createWriteFirebaseMock() {
+function createDatabaseMock() {
+  return {
+    checkDatabase: async () => ({ reachable: true, database: 'apiruminal', deviceCount: 0 })
+  };
+}
+
+function createWriteRepositoryMock() {
   const calls = [];
-  const telemetryRef = { id: 'telemetry-1' };
-  const telemetryCollection = {
-    doc: () => telemetryRef
-  };
-  const deviceRef = {
-    collection: (name) => {
-      assert.equal(name, 'telemetry');
-      return telemetryCollection;
-    }
-  };
-  const livestockCollection = {
-    doc: (id) => {
-      assert.equal(id, 'BOLO-001');
-      return deviceRef;
-    }
-  };
-  const db = {
-    collection: (name) => {
-      assert.equal(name, 'livestock');
-      return livestockCollection;
-    },
-    batch: () => ({
-      set: (ref, data, options) => calls.push({ ref, data, options }),
-      commit: async () => calls.push({ commit: true })
-    })
-  };
+  let savedRecord = null;
 
   return {
     calls,
-    mock: {
-      checkFirestore: async () => ({ reachable: true, sampleSize: 0 }),
-      getDb: () => db,
-      getFieldValue: () => ({
-        serverTimestamp: () => ({ __type: 'serverTimestamp' })
-      })
+    repository: {
+      insertTelemetry: async (data) => {
+        calls.push({ insertTelemetry: data });
+        savedRecord = {
+          id: 'telemetry-1',
+          ...data,
+          receivedAt: data.receivedAt.toISOString()
+        };
+        return savedRecord;
+      },
+      listDevices: async () => ({
+        status: 'ok',
+        total: 0,
+        limit: 200,
+        nextCursor: null,
+        data: []
+      }),
+      getLastTelemetry: async () => savedRecord,
+      getTelemetryHistory: async ({ limit }) => ({
+        status: 'ok',
+        total: savedRecord ? 1 : 0,
+        limit,
+        nextCursor: null,
+        data: savedRecord ? [savedRecord] : []
+      }),
+      getNotificationState: async () => null,
+      saveNotificationState: async () => {}
     }
   };
 }
 
-test('health no depende de Firestore', async () => {
-  const app = loadApp(createNoopFirebaseMock());
+test('health responde sin consultar base de datos', async () => {
+  const app = loadApp({
+    databaseMock: createDatabaseMock(),
+    repositoryMock: createNoopRepository()
+  });
   const response = await request(app).get('/health');
 
   assert.equal(response.status, 200);
   assert.equal(response.body.status, 'ok');
 });
 
-test('ready verifica Firestore', async () => {
-  const app = loadApp(createNoopFirebaseMock());
+test('ready verifica PostgreSQL', async () => {
+  const app = loadApp({
+    databaseMock: createDatabaseMock(),
+    repositoryMock: createNoopRepository()
+  });
   const response = await request(app).get('/ready');
 
   assert.equal(response.status, 200);
-  assert.equal(response.body.firestore.reachable, true);
+  assert.equal(response.body.database.reachable, true);
+  assert.equal(response.body.database.database, 'apiruminal');
 });
 
 test('rutas de lectura rechazan dashboard key ausente cuando esta configurada', async () => {
-  const app = loadApp(createNoopFirebaseMock(), { DASHBOARD_API_KEY: 'dash-secret' });
+  const app = loadApp({
+    databaseMock: createDatabaseMock(),
+    repositoryMock: createNoopRepository()
+  }, { DASHBOARD_API_KEY: 'dash-secret' });
   const response = await request(app).get('/livestock/devices');
 
   assert.equal(response.status, 401);
   assert.match(response.body.message, /Dashboard key/);
 });
 
-test('limit invalido responde 400 antes de consultar Firestore', async () => {
-  const app = loadApp(createNoopFirebaseMock());
+test('limit invalido responde 400 antes de consultar repositorio', async () => {
+  const app = loadApp({
+    databaseMock: createDatabaseMock(),
+    repositoryMock: createNoopRepository()
+  });
   const response = await request(app).get('/livestock/history/BOLO-001?limit=abc');
 
   assert.equal(response.status, 400);
   assert.match(response.body.message, /limit/);
 });
 
-test('telemetria se escribe con batch y resumen enriquecido', async () => {
-  const { calls, mock } = createWriteFirebaseMock();
-  const app = loadApp(mock, { API_KEY: 'write-secret' });
+test('telemetria se escribe y conserva resumen enriquecido', async () => {
+  const { calls, repository } = createWriteRepositoryMock();
+  const app = loadApp({
+    databaseMock: createDatabaseMock(),
+    repositoryMock: repository
+  }, { API_KEY: 'write-secret' });
 
   const response = await request(app)
     .post('/livestock/telemetry')
@@ -148,9 +186,8 @@ test('telemetria se escribe con batch y resumen enriquecido', async () => {
 
   assert.equal(response.status, 201);
   assert.equal(response.body.id, 'telemetry-1');
-  assert.equal(calls.length, 3);
-  assert.equal(calls[1].data.lastTelemetry.rssi, -67);
-  assert.equal(calls[1].data.lastTelemetry.firmwareVersion, 'ruminal-wifi-1.0.0');
-  assert.equal(calls[1].data.lastTelemetry.source, 'esp32-wifi');
-  assert.deepEqual(calls[2], { commit: true });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].insertTelemetry.rssi, -67);
+  assert.equal(calls[0].insertTelemetry.firmwareVersion, 'ruminal-wifi-1.0.0');
+  assert.equal(calls[0].insertTelemetry.source, 'esp32-wifi');
 });

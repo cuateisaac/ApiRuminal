@@ -2,219 +2,251 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCircleCheck,
   faClipboardCheck,
-  faClockRotateLeft,
-  faGaugeHigh,
   faMagnifyingGlassChart,
   faTemperatureHalf,
   faTriangleExclamation
 } from '@fortawesome/free-solid-svg-icons';
 import { severityFromAlert } from '../lib/telemetry';
-import { MetricCard } from './MetricCard.jsx';
-import { StatusPill } from './StatusPill.jsx';
+import { FinalAssessmentCard } from './FinalAssessmentCard.jsx';
 
-function PercentBar({ label, value, tone = 'normal' }) {
-  const width = Math.max(0, Math.min(100, Number(value) || 0));
+function fallbackAssessment(analysis) {
+  const indicators = analysis?.indicators || {};
+  const hasAnomaly = analysis?.anomalyDetection?.status === 'ok' && analysis.anomalyDetection.isAnomaly;
+  const posture = Number(indicators.porcentajeAcostado || 0);
+  const immobility = Number(indicators.porcentajeInmovil || 0);
+  const fever = Number(indicators.porcentajeFiebre || 0);
+  const hypothermia = Number(indicators.porcentajeHipotermia || 0);
 
-  return (
-    <div className="percent-row">
-      <div>
-        <span>{label}</span>
-        <strong>{width.toFixed(1)}%</strong>
-      </div>
-      <div className="percent-track">
-        <span className={`percent-fill tone-${tone}`} style={{ width: `${width}%` }} />
-      </div>
-    </div>
-  );
-}
-
-function toneFromUrgency(urgency) {
-  if (urgency === 'alta') return 'critical';
-  if (urgency === 'media') return 'warning';
-  if (urgency === 'baja') return 'normal';
-  return 'muted';
-}
-
-function RecommendationList({ title, items, limit = 4 }) {
-  const visibleItems = Array.isArray(items) ? items.slice(0, limit) : [];
-
-  return (
-    <div className="recommendation-block">
-      <span>{title}</span>
-      {visibleItems.length ? (
-        <ul>
-          {visibleItems.map((item) => <li key={item}>{item}</li>)}
-        </ul>
-      ) : (
-        <p>Sin datos suficientes.</p>
-      )}
-    </div>
-  );
-}
-
-function MlPredictionBlock({ prediction }) {
-  if (!prediction) {
-    return null;
+  if (analysis?.estado === 'POSIBLE_POSTRACION') {
+    return {
+      estado: 'POSIBLE_POSTRACION',
+      label: 'Revisar de inmediato',
+      alertLevel: 'critical',
+      priority: 'alta',
+      confidence: 0.8
+    };
   }
 
-  if (prediction.status !== 'ok') {
-    return (
-      <div className="ml-prediction-block">
-        <span>Prediccion IA</span>
-        <strong>Modelo no disponible</strong>
-        <p>{prediction.status || 'Sin estado'}</p>
-      </div>
-    );
+  if (hasAnomaly || posture >= 80 || fever >= 30 || hypothermia >= 30) {
+    return {
+      estado: 'REVISION_REQUERIDA',
+      label: 'Requiere revision',
+      alertLevel: 'warning',
+      priority: 'alta',
+      confidence: 0.68
+    };
   }
 
-  return (
-    <div className="ml-prediction-block">
-      <span>Prediccion IA</span>
-      <strong>{prediction.estado}</strong>
-      <p>
-        {prediction.modelType} · confianza {((prediction.confidence || 0) * 100).toFixed(1)}%
-      </p>
-    </div>
-  );
+  if (analysis?.estado === 'INACTIVA' || immobility >= 50) {
+    return {
+      estado: 'INACTIVA',
+      label: 'Baja actividad',
+      alertLevel: 'warning',
+      priority: 'media',
+      confidence: 0.66
+    };
+  }
+
+  return {
+    estado: 'NORMAL',
+    label: 'Sin alerta prioritaria',
+    alertLevel: 'normal',
+    priority: 'baja',
+    confidence: 0.7
+  };
 }
 
-function AnomalyBlock({ anomaly }) {
-  if (!anomaly) {
-    return null;
+function readAssessment(analysis) {
+  return analysis?.finalAssessment || fallbackAssessment(analysis);
+}
+
+function buildReasons(analysis, assessment) {
+  const indicators = analysis?.indicators || {};
+  const anomaly = analysis?.anomalyDetection;
+  const prediction = analysis?.mlPrediction;
+  const posture = Number(indicators.porcentajeAcostado || 0);
+  const immobility = Number(indicators.porcentajeInmovil || 0);
+  const fever = Number(indicators.porcentajeFiebre || 0);
+  const hypothermia = Number(indicators.porcentajeHipotermia || 0);
+  const reasons = [];
+
+  if (posture >= 80) {
+    reasons.push('La postura lateral aparece durante casi toda la ventana analizada.');
+  } else if (posture >= 50) {
+    reasons.push('La postura lateral aparece con frecuencia y conviene confirmarla visualmente.');
   }
 
-  if (anomaly.status !== 'ok') {
-    return (
-      <div className="anomaly-block tone-muted">
-        <div>
-          <span>Deteccion de anomalias</span>
-          <strong>No disponible</strong>
-        </div>
-        <p>{anomaly.status || 'Sin estado'}</p>
-      </div>
-    );
+  if (immobility >= 50) {
+    reasons.push('La actividad se mantiene baja durante una parte importante de la ventana.');
   }
 
+  if (anomaly?.status === 'ok' && anomaly.isAnomaly) {
+    reasons.push('El comportamiento no coincide con el patron habitual registrado.');
+  }
+
+  if (prediction?.status === 'ok' && prediction.estado === 'POSIBLE_POSTRACION') {
+    reasons.push('La evaluacion automatica detecta senales compatibles con riesgo de postracion.');
+  }
+
+  if (fever >= 30) {
+    reasons.push('La temperatura aparece alta en varias lecturas.');
+  } else if (fever > 0) {
+    reasons.push('Hay algunas lecturas con temperatura elevada.');
+  }
+
+  if (hypothermia >= 30) {
+    reasons.push('La temperatura aparece baja en varias lecturas.');
+  }
+
+  if (!reasons.length && assessment.estado === 'NORMAL') {
+    reasons.push('No se detectan senales prioritarias en la ventana actual.');
+  }
+
+  if (!reasons.length) {
+    reasons.push('La combinacion de senales recomienda una revision preventiva.');
+  }
+
+  return [...new Set(reasons)].slice(0, 3);
+}
+
+function buildChecklist(analysis, assessment) {
+  const indicators = analysis?.indicators || {};
+  const posture = Number(indicators.porcentajeAcostado || 0);
+  const immobility = Number(indicators.porcentajeInmovil || 0);
+  const fever = Number(indicators.porcentajeFiebre || 0);
+  const hypothermia = Number(indicators.porcentajeHipotermia || 0);
+  const anomaly = analysis?.anomalyDetection;
+  const items = [];
+
+  if (posture >= 50) {
+    items.push('Confirmar si la vaca esta acostada de lado o si el sensor se movio.');
+  }
+
+  if (assessment.estado === 'POSIBLE_POSTRACION' || analysis?.mlPrediction?.estado === 'POSIBLE_POSTRACION') {
+    items.push('Verificar si puede levantarse, caminar y responder normalmente.');
+  }
+
+  if (immobility >= 50) {
+    items.push('Observar apetito, rumia, desplazamiento y si permanece con el grupo.');
+  }
+
+  if (fever > 0 || hypothermia > 0) {
+    items.push('Confirmar temperatura con un instrumento externo.');
+  }
+
+  if (anomaly?.status === 'ok' && anomaly.isAnomaly) {
+    items.push('Registrar lo observado para que esta ventana pueda etiquetarse despues.');
+  }
+
+  items.push('Revisar colocacion y transmision del sensor.');
+
+  if (assessment.estado === 'NORMAL') {
+    items.unshift('Mantener observacion rutinaria del animal.');
+  }
+
+  return [...new Set(items)].slice(0, 4);
+}
+
+function buildSignals(analysis) {
+  const indicators = analysis?.indicators || {};
+  const posture = Number(indicators.porcentajeAcostado || 0);
+  const immobility = Number(indicators.porcentajeInmovil || 0);
+  const fever = Number(indicators.porcentajeFiebre || 0);
+  const hypothermia = Number(indicators.porcentajeHipotermia || 0);
+  const anomaly = analysis?.anomalyDetection?.status === 'ok' && analysis.anomalyDetection.isAnomaly;
+
+  return [
+    {
+      label: 'Postura lateral',
+      value: posture >= 80 ? 'Alta' : posture >= 50 ? 'Media' : 'Normal',
+      detail: `${posture.toFixed(0)}%`,
+      tone: posture >= 50 ? 'warning' : 'normal'
+    },
+    {
+      label: 'Movimiento',
+      value: immobility >= 50 ? 'Bajo' : 'Normal',
+      detail: `${immobility.toFixed(0)}% bajo`,
+      tone: immobility >= 50 ? 'warning' : 'normal'
+    },
+    {
+      label: 'Temperatura',
+      value: fever >= 30 ? 'Alta' : hypothermia >= 30 ? 'Baja' : fever > 0 || hypothermia > 0 ? 'Revisar' : 'Normal',
+      detail: fever > 0 ? `${fever.toFixed(0)}% alta` : hypothermia > 0 ? `${hypothermia.toFixed(0)}% baja` : 'Estable',
+      tone: fever > 0 || hypothermia > 0 ? 'warning' : 'normal'
+    },
+    {
+      label: 'Comportamiento',
+      value: anomaly ? 'Fuera de lo normal' : 'Habitual',
+      detail: anomaly ? 'Revisar' : 'Estable',
+      tone: anomaly ? 'warning' : 'normal'
+    }
+  ];
+}
+
+function SignalCard({ signal }) {
   return (
-    <div className={`anomaly-block tone-${anomaly.isAnomaly ? 'warning' : 'normal'}`}>
-      <div>
-        <span>Deteccion de anomalias</span>
-        <strong>{anomaly.isAnomaly ? 'ANOMALIA_DETECTADA' : 'SIN_ANOMALIA'}</strong>
-      </div>
-      <p>
-        Nivel {anomaly.severity || 'normal'} / score {(anomaly.anomalyScore || 0).toFixed(3)}
-      </p>
-      {anomaly.isAnomaly ? (
-        <small>Revisar comportamiento y etiquetar esta ventana para futuros entrenamientos.</small>
-      ) : (
-        <small>La ventana coincide con patrones conocidos.</small>
-      )}
+    <div className={`signal-card tone-${signal.tone}`}>
+      <span>{signal.label}</span>
+      <strong>{signal.value}</strong>
+      <small>{signal.detail}</small>
     </div>
   );
 }
 
 export function AnalysisPanel({ analysis }) {
-  const indicators = analysis?.indicators || {};
-  const severity = severityFromAlert(analysis?.alertLevel);
-  const recommendations = analysis?.recommendations;
-  const sources = recommendations?.sources || [];
+  const assessment = readAssessment(analysis);
+  const severity = severityFromAlert(assessment?.alertLevel);
+  const reasons = buildReasons(analysis, assessment);
+  const checklist = buildChecklist(analysis, assessment);
+  const signals = buildSignals(analysis);
 
   return (
-    <section className="analysis-grid">
-      <article className={`risk-card tone-${severity}`}>
-        <div className="risk-header">
+    <section className="analysis-grid final-user-analysis">
+      <FinalAssessmentCard assessment={assessment} />
+
+      <article className={`analysis-human-card tone-${severity}`}>
+        <div className="section-heading">
           <div>
-            <span>Estado analitico</span>
-            <strong>{analysis?.estado || 'SIN_DATOS'}</strong>
+            <span>Diagnostico preventivo</span>
+            <strong>Motivo principal</strong>
           </div>
           <FontAwesomeIcon icon={severity === 'critical' ? faTriangleExclamation : faCircleCheck} />
         </div>
-        <StatusPill tone={severity}>{analysis?.alertLevel || 'none'}</StatusPill>
-        <div className="risk-reasons">
-          {analysis?.reasons?.length ? (
-            analysis.reasons.map((reason) => <p key={reason}>{reason}</p>)
-          ) : (
-            <p>No hay razones de alerta para la ventana seleccionada.</p>
-          )}
+        <div className="plain-reason-list">
+          {reasons.map((reason) => <p key={reason}>{reason}</p>)}
         </div>
-        <MlPredictionBlock prediction={analysis?.mlPrediction} />
-        <AnomalyBlock anomaly={analysis?.anomalyDetection} />
       </article>
 
-      <div className="metric-grid compact">
-        <MetricCard
-          label="Registros analizados"
-          value={analysis?.total ?? 0}
-          helper="Ventana activa"
-          icon={faGaugeHigh}
-        />
-        <MetricCard
-          label="Con temperatura"
-          value={indicators.registrosConTemperatura ?? 0}
-          helper="Lecturas utiles"
-          icon={faTemperatureHalf}
-        />
-        <MetricCard
-          label="Persistencia"
-          value={`${(indicators.porcentajeInmovil ?? 0).toFixed(1)}%`}
-          helper="Baja actividad"
-          tone={indicators.porcentajeInmovil > 50 ? 'warning' : 'default'}
-          icon={faClockRotateLeft}
-        />
-        <MetricCard
-          label="Anomalias"
-          value={analysis?.anomalyDetection?.isAnomaly ? 'Detectada' : 'Sin anomalia'}
-          helper={analysis?.anomalyDetection?.severity || 'Isolation Forest'}
-          tone={analysis?.anomalyDetection?.isAnomaly ? 'warning' : 'default'}
-          icon={faMagnifyingGlassChart}
-        />
-      </div>
-
-      <article className="percent-card">
+      <article className="field-check-card">
         <div className="section-heading">
           <div>
-            <span>Indicadores de riesgo</span>
-            <strong>Composicion de la ventana</strong>
-          </div>
-        </div>
-        <PercentBar label="Inmovilidad" value={indicators.porcentajeInmovil} tone="warning" />
-        <PercentBar label="Postura lateral" value={indicators.porcentajeAcostado} tone="critical" />
-        <PercentBar label="Temperatura alta" value={indicators.porcentajeFiebre} tone="warning" />
-        <PercentBar label="Temperatura baja" value={indicators.porcentajeHipotermia} tone="critical" />
-      </article>
-
-      <article className="recommendations-card">
-        <div className="section-heading">
-          <div>
-            <span>Recomendaciones</span>
-            <strong>Acciones preventivas</strong>
+            <span>Revision en campo</span>
+            <strong>Acciones sugeridas</strong>
           </div>
           <FontAwesomeIcon icon={faClipboardCheck} />
         </div>
+        <ul className="field-check-list">
+          {checklist.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+      </article>
 
-        <div className="recommendation-summary">
-          <StatusPill tone={toneFromUrgency(recommendations?.urgency)}>
-            {recommendations?.urgency || 'sin datos'}
-          </StatusPill>
-          <p>{recommendations?.summary || 'No hay recomendaciones disponibles para esta ventana.'}</p>
-        </div>
-
-        <div className="recommendation-grid">
-          <RecommendationList title="Que puede significar" items={recommendations?.possibleCauses} />
-          <RecommendationList title="Que hacer ahora" items={recommendations?.suggestedActions} />
-        </div>
-
-        <div className="recommendation-notes">
-          <p><strong>Productor:</strong> {recommendations?.producerNote || 'Confirmar el estado del animal en campo.'}</p>
-          <p><strong>Veterinario:</strong> {recommendations?.veterinarianNote || 'Usar como apoyo preventivo, no como diagnostico final.'}</p>
-        </div>
-
-        {sources.length ? (
-          <div className="recommendation-sources">
-            <span>Fuentes internas</span>
-            <p>{sources.map((source) => source.title).join(' / ')}</p>
+      <article className="signal-summary-panel">
+        <div className="section-heading">
+          <div>
+            <span>Senales detectadas</span>
+            <strong>Resumen de la ventana</strong>
           </div>
-        ) : null}
+          <FontAwesomeIcon icon={faMagnifyingGlassChart} />
+        </div>
+
+        <div className="signal-card-grid">
+          {signals.map((signal) => <SignalCard key={signal.label} signal={signal} />)}
+        </div>
+
+        <div className="signal-footnote">
+          <FontAwesomeIcon icon={faTemperatureHalf} />
+          <span>{analysis?.total ?? 0} lecturas analizadas en la ventana seleccionada.</span>
+        </div>
       </article>
     </section>
   );

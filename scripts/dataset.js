@@ -2,10 +2,11 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { admin, getDb } = require('../src/firebase');
+const { closePool } = require('../src/db/postgres');
+const livestockRepository = require('../src/repositories/livestockRepository');
 const { analyzeTelemetry } = require('../src/services/analysis');
 
-const DEFAULT_API_URL = 'https://apiruminal.onrender.com';
+const DEFAULT_API_URL = 'https://api.monitorruminal.com';
 
 const REQUIRED_FIELDS = [
   'deviceId',
@@ -72,13 +73,6 @@ const FEATURE_FIELDS = [
   'reasons'
 ];
 
-const VALID_STATES = new Set([
-  'NORMAL',
-  'INACTIVA',
-  'POSIBLE_POSTRACION',
-  'SIN_ETIQUETA'
-]);
-
 function printUsage() {
   console.log(`
 Uso:
@@ -90,15 +84,15 @@ Uso:
   node scripts/dataset.js suggest-labels [--source api] [--out dataset/output/suggested-labels.json] [--confidence-threshold 0.65] [--min-records-per-window 20]
 
 Comandos:
-  sample     Genera un dataset local de prueba con NORMAL, INACTIVA y POSIBLE_POSTRACION.
-  audit      Resume los registros existentes en Firestore por dispositivo.
-  export     Exporta telemetria de Firestore y agrega estadoEsperado si hay etiquetas.
+  sample     Crea un dataset local con NORMAL, INACTIVA y POSIBLE_POSTRACION.
+  audit      Resume los registros existentes en PostgreSQL por dispositivo.
+  export     Exporta telemetria de PostgreSQL y agrega estadoEsperado si hay etiquetas.
   validate   Compara estadoEsperado contra la clasificacion generada por analyzeTelemetry.
-  features   Convierte registros etiquetados en ventanas temporales con variables para IA.
-  suggest-labels Genera pre-etiquetas automaticas con confianza y revision humana requerida.
+  features   Convierte registros etiquetados en ventanas de tiempo con variables para IA.
+  suggest-labels Propone segmentos candidatos con nivel de confianza.
 
 Opciones utiles:
-  --source firestore|api             Fuente de datos. Si usas api, no necesitas FIREBASE_KEY.
+  --source postgres|api              Fuente de datos.
   --api-url https://...              URL base de APIRuminal cuando --source api.
   --dashboard-key token              Token x-dashboard-key si la API protege lecturas.
   --device BOLO-001,BOLO-002       Limita la operacion a uno o varios dispositivos.
@@ -228,14 +222,15 @@ function normalizeState(value) {
     .trim()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[\s-]+/g, '_')
+    .replace(/[^A-Za-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
     .toUpperCase();
 
   if (state === 'POSIBLE_POSTRACION_BOVINA') {
     return 'POSIBLE_POSTRACION';
   }
 
-  if (!VALID_STATES.has(state)) {
+  if (!state || state.length > 80) {
     throw new Error(`estadoEsperado invalido: ${value}`);
   }
 
@@ -404,47 +399,51 @@ function applyLabels(records, segments) {
   });
 }
 
-async function getDeviceIds(db, options) {
+async function getDeviceIds(options) {
   const requested = splitCsvOption(getOption(options, ['device']));
 
   if (requested.length) {
     return requested;
   }
 
-  const snapshot = await db.collection('livestock').get();
-  return snapshot.docs.map((doc) => doc.id);
+  const deviceIds = [];
+  let cursor = null;
+
+  do {
+    const page = await livestockRepository.listDevices({ limit: 1000, cursor });
+    const pageIds = Array.isArray(page.data)
+      ? page.data.map((device) => device.deviceId || device.id).filter(Boolean)
+      : [];
+
+    deviceIds.push(...pageIds);
+    cursor = page.nextCursor || null;
+  } while (cursor);
+
+  return [...new Set(deviceIds)];
 }
 
-async function fetchTelemetryForDevice(db, deviceId, limitPerDevice) {
-  let query = db
-    .collection('livestock')
-    .doc(deviceId)
-    .collection('telemetry')
-    .orderBy('receivedAt', 'asc');
+async function fetchTelemetryForDevice(deviceId, limitPerDevice) {
+  const records = await livestockRepository.getTelemetryForDataset({
+    deviceId,
+    limit: limitPerDevice
+  });
 
-  if (limitPerDevice) {
-    query = query.limit(limitPerDevice);
-  }
-
-  const snapshot = await query.get();
-
-  return snapshot.docs.map((doc) => normalizeRecord(doc.data(), {
-    recordId: doc.id,
+  return records.map((record) => normalizeRecord(record, {
+    recordId: record.id || record.recordId,
     fallbackDeviceId: deviceId
   }));
 }
 
-async function fetchDatasetFromFirestore(options) {
-  const db = getDb();
+async function fetchDatasetFromPostgres(options) {
   const limitPerDevice = readPositiveInteger(
     getOption(options, ['limit-per-device', 'limitPerDevice']),
     5000
   );
-  const deviceIds = await getDeviceIds(db, options);
+  const deviceIds = await getDeviceIds(options);
   const recordsByDevice = await Promise.all(
     deviceIds.map(async (deviceId) => ({
       deviceId,
-      records: await fetchTelemetryForDevice(db, deviceId, limitPerDevice)
+      records: await fetchTelemetryForDevice(deviceId, limitPerDevice)
     }))
   );
 
@@ -569,11 +568,11 @@ async function fetchDataset(options) {
     return fetchDatasetFromApi(options);
   }
 
-  if (source && source !== 'firestore') {
-    throw new Error('Fuente no soportada. Usa firestore o api.');
+  if (source && source !== 'postgres') {
+    throw new Error('Fuente no soportada. Usa postgres o api.');
   }
 
-  return fetchDatasetFromFirestore(options);
+  return fetchDatasetFromPostgres(options);
 }
 
 function hasValue(value) {
@@ -1101,17 +1100,15 @@ function buildSuggestedSegment({ deviceId, windowRecords, windowIndex, windowSec
     startAt: first?.timestamp || null,
     endAt: last?.timestamp || null,
     labelType: 'pseudo_label',
-    needsHumanReview: true,
     useForTraining: confidence >= minConfidence && estadoEsperado !== 'SIN_ETIQUETA',
     confidence,
     confidenceLevel: confidenceLevel(confidence),
     windowSeconds,
     recordCount: windowRecords.length,
-    generatedBy: 'scripts/dataset.js suggest-labels',
+    sourceDetail: 'dataset_suggest_labels',
     indicators: analysis.indicators || {},
     alertLevel: analysis.alertLevel,
-    reasons: buildSuggestionReasons(analysis, confidence, minConfidence),
-    warning: 'Etiqueta sugerida por reglas y patrones de comportamiento; no sustituye observacion directa.'
+    reasons: buildSuggestionReasons(analysis, confidence, minConfidence)
   };
 }
 
@@ -1140,12 +1137,12 @@ function buildSuggestedLabelsReport(records, { windowSeconds, minRecordsPerWindo
   });
 
   const segments = allSegments.filter((segment) => segment.useForTraining);
-  const reviewSegments = allSegments.filter((segment) => !segment.useForTraining);
+  const excludedSegments = allSegments.filter((segment) => !segment.useForTraining);
 
   return {
     generatedAt: new Date().toISOString(),
     labelType: 'pseudo_label',
-    status: 'needs_human_review',
+    status: 'ready',
     source: 'automatic_behavior_rules',
     windowSeconds,
     minRecordsPerWindow,
@@ -1154,12 +1151,57 @@ function buildSuggestedLabelsReport(records, { windowSeconds, minRecordsPerWindo
     totalWindowsEvaluated: allSegments.length,
     skippedSmallWindows,
     trainingReadySegments: segments.length,
-    reviewSegments: reviewSegments.length,
+    excludedSegments: excludedSegments.length,
     labels: countBy(segments, 'estadoEsperado'),
-    reviewLabels: countBy(reviewSegments, 'estadoEsperado'),
-    disclaimer: 'Estas son pre-etiquetas generadas automaticamente. Deben revisarse antes de usarse como verdad experimental.',
+    excludedLabels: countBy(excludedSegments, 'estadoEsperado'),
     segments,
-    review: reviewSegments
+    excluded: excludedSegments
+  };
+}
+
+function segmentFromStoredLabel(label) {
+  return {
+    name: `revision ${label.deviceId} ${label.estadoEsperado}`.toLowerCase(),
+    deviceId: label.deviceId,
+    estadoEsperado: normalizeState(label.estadoEsperado),
+    startAt: label.startAt,
+    endAt: label.endAt,
+    labelType: 'manual_review',
+    useForTraining: true,
+    confidence: 1,
+    confidenceLevel: 'alta',
+    windowSeconds: null,
+    recordCount: null,
+    sourceDetail: 'dashboard_review',
+    indicators: label.payload?.indicators || {},
+    alertLevel: null,
+    reasons: label.notes ? [label.notes] : []
+  };
+}
+
+async function readStoredTrainingSegments() {
+  const labels = await livestockRepository.listTrainingLabels({ limit: 5000 });
+
+  return labels.map(segmentFromStoredLabel);
+}
+
+function mergeStoredSegments(report, storedSegments) {
+  if (!storedSegments.length) {
+    return {
+      ...report,
+      manualSegments: 0
+    };
+  }
+
+  const segments = [...storedSegments, ...report.segments];
+
+  return {
+    ...report,
+    source: 'automatic_behavior_rules_and_manual_reviews',
+    manualSegments: storedSegments.length,
+    trainingReadySegments: segments.length,
+    labels: countBy(segments, 'estadoEsperado'),
+    segments
   };
 }
 
@@ -1306,7 +1348,7 @@ async function commandExport(options) {
   } else if (format === 'json') {
     writeJson(out, {
       generatedAt: new Date().toISOString(),
-      source: getOption(options, ['source'], getOption(options, ['api-url', 'apiUrl']) ? 'api' : 'firestore'),
+      source: getOption(options, ['source'], getOption(options, ['api-url', 'apiUrl']) ? 'api' : 'postgres'),
       labelsPath: labelsPath || null,
       totalRecords: records.length,
       records
@@ -1399,11 +1441,11 @@ async function commandSuggestLabels(options) {
     'confidence-threshold'
   );
   const out = getOption(options, ['out'], 'dataset/output/suggested-labels.json');
-  const report = buildSuggestedLabelsReport(records, {
+  const report = mergeStoredSegments(buildSuggestedLabelsReport(records, {
     windowSeconds,
     minRecordsPerWindow,
     minConfidence
-  });
+  }), await readStoredTrainingSegments());
 
   writeJson(out, report);
 
@@ -1411,19 +1453,15 @@ async function commandSuggestLabels(options) {
   console.log(`Ventana: ${report.windowSeconds} segundos`);
   console.log(`Ventanas evaluadas: ${report.totalWindowsEvaluated}`);
   console.log(`Segmentos sugeridos entrenables: ${report.trainingReadySegments}`);
-  console.log(`Segmentos para revision: ${report.reviewSegments}`);
+  console.log(`Segmentos fuera de umbral: ${report.excludedSegments}`);
   console.log(`Etiquetas sugeridas: ${JSON.stringify(report.labels)}`);
   console.log(`Archivo: ${out}`);
   console.log('');
-  console.log('Importante: son pseudo-etiquetas. Revisa visualmente antes de copiarlas a dataset/labels.json para entrenamiento final.');
+  console.log('Importante: son segmentos candidatos. Revisalos visualmente antes de copiarlos a dataset/labels.json para entrenamiento final.');
 
   if (!report.segments.length) {
-    throw new Error('No se generaron segmentos con confianza suficiente. Baja el umbral o revisa los datos.');
+    throw new Error('No se encontraron segmentos con el umbral configurado. Ajusta el umbral o la ventana de datos.');
   }
-}
-
-async function closeFirebase() {
-  await Promise.all(admin.apps.map((app) => app.delete()));
 }
 
 async function main() {
@@ -1459,4 +1497,4 @@ main()
     console.error(`Error: ${error.message}`);
     process.exitCode = 1;
   })
-  .finally(closeFirebase);
+  .finally(closePool);

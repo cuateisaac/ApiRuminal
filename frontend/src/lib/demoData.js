@@ -127,8 +127,7 @@ function buildDemoRecommendations(scenario) {
       suggestedActions: ['Verificar senal, bateria y ultimo registro del dispositivo.'],
       producerNote: 'Confirmar que el dispositivo este transmitiendo.',
       veterinarianNote: 'No usar esta ventana como apoyo clinico hasta contar con datos.',
-      sources: [{ id: 'demo', title: 'Recomendaciones demo local' }],
-      disclaimer: 'Recomendaciones preventivas de apoyo; no sustituyen diagnostico veterinario.'
+      sources: [{ id: 'demo', title: 'Recomendaciones demo local' }]
     };
   }
 
@@ -150,8 +149,7 @@ function buildDemoRecommendations(scenario) {
       ],
       producerNote: 'Ir al animal y revisar si se levanta normalmente.',
       veterinarianNote: 'Priorizar exploracion fisica y causas de decubito.',
-      sources: [{ id: 'demo', title: 'Recomendaciones demo local' }],
-      disclaimer: 'Recomendaciones preventivas de apoyo; no sustituyen diagnostico veterinario.'
+      sources: [{ id: 'demo', title: 'Recomendaciones demo local' }]
     };
   }
 
@@ -174,8 +172,7 @@ function buildDemoRecommendations(scenario) {
       ],
       producerNote: 'Descartar descanso normal y revisar al animal si la baja actividad persiste.',
       veterinarianNote: 'Valorar alimentacion, rumia, locomocion y signos compatibles con enfermedad temprana.',
-      sources: [{ id: 'demo', title: 'Recomendaciones demo local' }],
-      disclaimer: 'Recomendaciones preventivas de apoyo; no sustituyen diagnostico veterinario.'
+      sources: [{ id: 'demo', title: 'Recomendaciones demo local' }]
     };
   }
 
@@ -184,8 +181,8 @@ function buildDemoRecommendations(scenario) {
     estado: scenario.estado,
     alertLevel: scenario.alertLevel,
     urgency: 'baja',
-    summary: 'Sin senales fuertes de riesgo en la ventana demo.',
-    possibleCauses: ['Actividad y postura dentro de lo esperado para el ejemplo.'],
+    summary: 'Sin senales fuertes de riesgo en la ventana local.',
+    possibleCauses: ['Actividad y postura dentro de lo esperado para el animal.'],
     suggestedActions: [
       'Mantener observacion rutinaria.',
       'Confirmar que el sensor siga transmitiendo.',
@@ -193,8 +190,7 @@ function buildDemoRecommendations(scenario) {
     ],
     producerNote: 'No requiere intervencion inmediata.',
     veterinarianNote: 'Sin hallazgos criticos por reglas en esta ventana.',
-    sources: [{ id: 'demo', title: 'Recomendaciones demo local' }],
-    disclaimer: 'Recomendaciones preventivas de apoyo; no sustituyen diagnostico veterinario.'
+    sources: [{ id: 'demo', title: 'Recomendaciones demo local' }]
   };
 }
 
@@ -294,47 +290,6 @@ function buildAnalysis(deviceId) {
   };
 }
 
-function buildAssistantAnswer(deviceId, body = {}) {
-  const analysis = buildAnalysis(deviceId);
-  const recommendations = analysis.recommendations || buildDemoRecommendations(null);
-  const question = body.question || 'Que debo revisar?';
-  const base = [
-    `Estado demo: ${analysis.estado}.`,
-    `Nivel de alerta: ${analysis.alertLevel}.`,
-    `Consulta: ${question}`,
-    ''
-  ];
-
-  if (analysis.estado === 'POSIBLE_POSTRACION') {
-    base.push('Accion sugerida: ubicar al animal, verificar si puede incorporarse y solicitar revision preventiva.');
-  } else if (analysis.estado === 'INACTIVA') {
-    base.push('Accion sugerida: confirmar si la baja actividad corresponde a descanso normal, revisar alimentacion, rumia y postura.');
-  } else {
-    base.push('Accion sugerida: mantener observacion rutinaria y confirmar que el sensor siga transmitiendo.');
-  }
-
-  base.push('Esta respuesta es de apoyo y no sustituye diagnostico veterinario.');
-
-  return {
-    deviceId,
-    analysis: {
-      estado: analysis.estado,
-      alertLevel: analysis.alertLevel,
-      indicators: analysis.indicators,
-      reasons: analysis.reasons
-    },
-    assistant: {
-      status: 'ok',
-      provider: 'demo-local',
-      answer: base.join('\n'),
-      context: [{ id: 'demo', title: 'Respuesta demo local' }],
-      recommendations,
-      fallbackUsed: false,
-      disclaimer: 'Modo demo local.'
-    }
-  };
-}
-
 function buildDemoAlert(deviceId, body = {}) {
   const analysis = buildAnalysis(deviceId);
   const notification = analysis.estado === 'POSIBLE_POSTRACION'
@@ -377,7 +332,6 @@ function buildDemoMlStatus() {
         exists: true,
         path: 'dataset/output/suggested-labels.json',
         labelType: 'pseudo_label',
-        needsHumanReview: true,
         totalInputRecords: 510,
         trainingReadySegments: 3,
         labels: {
@@ -415,9 +369,136 @@ function buildDemoMlStatus() {
       path: 'models/ruminal_model.json',
       classes: []
     },
+    anomalyModel: {
+      exists: true,
+      path: 'models/anomaly_model.json'
+    },
     metrics: {
       exists: false,
       path: 'models/metrics.json'
+    }
+  };
+}
+
+function aiLabelNames() {
+  return [
+    'NORMAL',
+    'INACTIVA',
+    'POSIBLE_POSTRACION',
+    'TEMPERATURA_ALTA',
+    'TEMPERATURA_BAJA',
+    'POSTURA_ANOMALA',
+    'ANOMALIA_ATIPICA'
+  ];
+}
+
+function buildDemoAiAnomalies() {
+  return {
+    status: 'ok',
+    total: 1,
+    labels: aiLabelNames(),
+    savedLabels: {
+      total: 0,
+      counts: {}
+    },
+    data: [
+      {
+        id: 'demo-anomalia-001',
+        deviceId: 'BOLO-DEMO-003',
+        animalId: 'VACA-DEMO-POSTRACION',
+        siniiga: 'SIM-POSTRACION',
+        startAt: new Date(DEMO_BASE_TIME).toISOString(),
+        endAt: new Date(DEMO_BASE_TIME + 60000).toISOString(),
+        records: 60,
+        suggestedLabel: 'POSTURA_ANOMALA',
+        estado: 'POSIBLE_POSTRACION',
+        alertLevel: 'critical',
+        reasons: ['Ventana demo con postura lateral persistente.'],
+        indicators: {
+          porcentajeInmovil: 100,
+          porcentajeAcostado: 100,
+          porcentajeFiebre: 0,
+          porcentajeHipotermia: 0
+        },
+        anomaly: {
+          status: 'ok',
+          isAnomaly: true,
+          severity: 'alta',
+          anomalyScore: 0.72
+        },
+        latestRecord: newestFirst(demoRecordsByDevice.get('BOLO-DEMO-003') || [])[0] || null
+      }
+    ]
+  };
+}
+
+function buildDemoAiLabels() {
+  return {
+    status: 'ok',
+    total: 0,
+    labels: aiLabelNames(),
+    counts: {},
+    data: []
+  };
+}
+
+function buildDemoModelComparison(deviceId) {
+  const analysis = buildAnalysis(deviceId);
+  const estado = analysis.estado === 'SIN_DATOS' ? 'NORMAL' : analysis.estado;
+  const secondary = estado === 'NORMAL' ? 'INACTIVA' : 'NORMAL';
+  const models = [
+    ['decision_tree', estado, 0.94],
+    ['random_forest', estado, 0.91],
+    ['svm', estado === 'POSIBLE_POSTRACION' ? 'INACTIVA' : estado, 0.76],
+    ['knn', secondary, 0.64]
+  ].map(([model, prediction, confidence]) => ({
+    model,
+    status: 'ok',
+    estado: prediction,
+    confidence,
+    probabilities: {
+      NORMAL: prediction === 'NORMAL' ? confidence : 0.12,
+      INACTIVA: prediction === 'INACTIVA' ? confidence : 0.18,
+      POSIBLE_POSTRACION: prediction === 'POSIBLE_POSTRACION' ? confidence : 0.08
+    },
+    metrics: {
+      accuracy: model === 'knn' ? 0.9858 : 1,
+      precisionMacro: model === 'knn' ? 0.6572 : 1,
+      recallMacro: model === 'knn' ? 0.6574 : 1,
+      f1Macro: model === 'knn' ? 0.6573 : 1
+    }
+  }));
+  const votes = models.reduce((counts, result) => {
+    counts[result.estado] = (counts[result.estado] || 0) + 1;
+    return counts;
+  }, {});
+  const consensusEstado = Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0] || estado;
+  const agreementCount = votes[consensusEstado] || 0;
+
+  return {
+    status: 'ok',
+    deviceId,
+    latestRecord: newestFirst(demoRecordsByDevice.get(deviceId) || [])[0] || null,
+    records: demoRecordsByDevice.get(deviceId)?.length || 0,
+    analysis,
+    comparison: {
+      status: 'ok',
+      enabled: true,
+      splitMode: 'demo-local',
+      classDistribution: {
+        NORMAL: 139,
+        INACTIVA: 72,
+        POSIBLE_POSTRACION: 1
+      },
+      consensus: {
+        estado: consensusEstado,
+        agreement: `${agreementCount}/4`,
+        agreementCount,
+        totalModels: 4,
+        confidence: 0.88,
+        requiresReview: agreementCount < 3
+      },
+      models
     }
   };
 }
@@ -450,6 +531,66 @@ async function requestDemoAssistant(assistantBaseUrl, dashboardKey, deviceId, bo
       ...body,
       analysis
     })
+  });
+  const payload = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(payload?.message || `HTTP ${response.status}`);
+  }
+
+  return payload;
+}
+
+async function requestDemoGlobalAssistant(assistantBaseUrl, dashboardKey, body) {
+  const baseUrl = trimBaseUrl(assistantBaseUrl);
+
+  if (!baseUrl) {
+    throw new Error('Sin URL de asistente');
+  }
+
+  const headers = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json'
+  };
+
+  if (dashboardKey) {
+    headers['x-dashboard-key'] = dashboardKey;
+  }
+
+  const response = await fetch(`${baseUrl}/livestock/assistant`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body || {})
+  });
+  const payload = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(payload?.message || `HTTP ${response.status}`);
+  }
+
+  return payload;
+}
+
+async function requestDemoModelInterpretation(assistantBaseUrl, dashboardKey, body) {
+  const baseUrl = trimBaseUrl(assistantBaseUrl);
+
+  if (!baseUrl) {
+    throw new Error('Sin URL de asistente');
+  }
+
+  const headers = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json'
+  };
+
+  if (dashboardKey) {
+    headers['x-dashboard-key'] = dashboardKey;
+  }
+
+  const response = await fetch(`${baseUrl}/livestock/ai/models/interpretation`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body || {})
   });
   const payload = await response.json().catch(() => null);
 
@@ -577,7 +718,7 @@ async function requestDemoSimulation(assistantBaseUrl, dashboardKey, body) {
   return payload;
 }
 
-export function createDemoApiClient({ assistantBaseUrl, dashboardKey } = {}) {
+export function createDemoApiClient({ assistantBaseUrl, dashboardKey, assistantModel } = {}) {
   return {
     baseUrl: 'demo-local',
     health: async () => ({
@@ -587,7 +728,7 @@ export function createDemoApiClient({ assistantBaseUrl, dashboardKey } = {}) {
     }),
     ready: async () => ({
       status: 'ok',
-      firestore: { reachable: false, mode: 'demo' },
+      database: { reachable: false, mode: 'local' },
       timestamp: new Date().toISOString()
     }),
     devices: async () => ({
@@ -606,25 +747,40 @@ export function createDemoApiClient({ assistantBaseUrl, dashboardKey } = {}) {
     mlStatus: async () => {
       try {
         return await requestDemoMlStatus(assistantBaseUrl, dashboardKey);
-      } catch (error) {
+      } catch {
         return buildDemoMlStatus();
       }
     },
+    assistantModels: async () => ({
+      status: 'ok',
+      provider: 'ollama',
+      currentModel: assistantModel || '',
+      models: assistantModel ? [{ name: assistantModel }] : []
+    }),
+    aiAnomalies: async () => buildDemoAiAnomalies(),
+    aiLabels: async () => buildDemoAiLabels(),
+    aiModelComparison: async (deviceId) => buildDemoModelComparison(deviceId),
+    modelInterpretation: async (body) => requestDemoModelInterpretation(assistantBaseUrl, dashboardKey, body),
+    labelAnomaly: async (body) => ({
+      status: 'ok',
+      label: {
+        id: body?.candidateId || 'demo-label',
+        deviceId: body?.deviceId || 'BOLO-DEMO-003',
+        estadoEsperado: body?.estadoEsperado || 'ANOMALIA_ATIPICA',
+        startAt: body?.startAt || null,
+        endAt: body?.endAt || null
+      }
+    }),
     trainModel: async (body) => requestDemoTraining(assistantBaseUrl, dashboardKey, body),
     simulateTelemetry: async (body) => requestDemoSimulation(assistantBaseUrl, dashboardKey, body),
     testAlert: async (deviceId, body) => {
       try {
         return await requestDemoAlert(assistantBaseUrl, dashboardKey, deviceId, body);
-      } catch (error) {
+      } catch {
         return buildDemoAlert(deviceId, body);
       }
     },
-    assistant: async (deviceId, body) => {
-      try {
-        return await requestDemoAssistant(assistantBaseUrl, dashboardKey, deviceId, body);
-      } catch (error) {
-        return buildAssistantAnswer(deviceId, body);
-      }
-    }
+    assistant: async (deviceId, body) => requestDemoAssistant(assistantBaseUrl, dashboardKey, deviceId, body),
+    assistantGlobal: async (body) => requestDemoGlobalAssistant(assistantBaseUrl, dashboardKey, body)
   };
 }

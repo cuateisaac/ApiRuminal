@@ -31,9 +31,9 @@ export function DeviceList({ devices, selectedId, onSelect, query, onQueryChange
       <label className="search-box">
         <FontAwesomeIcon icon={faSearch} />
         <input
+          aria-label="Buscar animal o SINIIGA"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Buscar animal o SINIIGA"
         />
       </label>
 
@@ -60,7 +60,7 @@ export function DeviceList({ devices, selectedId, onSelect, query, onQueryChange
                 </div>
               </div>
               <div className="device-row-meta">
-                <StatusPill tone="normal">{formatMetric(last.temperature, 1, ' °C')}</StatusPill>
+                <StatusPill tone="normal">{formatMetric(last.temperature, 1, ' C')}</StatusPill>
                 <span>{formatRelative(device.lastSeenAt)}</span>
               </div>
             </button>

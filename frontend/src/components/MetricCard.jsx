@@ -5,11 +5,7 @@ export function MetricCard({ label, value, helper, tone = 'default', icon: Icon 
     <article className={`metric-card tone-${tone}`}>
       <div className="metric-topline">
         <span>{label}</span>
-        {Icon ? (
-          typeof Icon === 'object'
-            ? <FontAwesomeIcon icon={Icon} />
-            : <Icon size={18} strokeWidth={1.8} />
-        ) : null}
+        {Icon ? <FontAwesomeIcon icon={Icon} /> : null}
       </div>
       <strong>{value}</strong>
       {helper ? <small>{helper}</small> : null}

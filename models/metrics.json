@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-07-05T07:27:26.566041+00:00",
+  "createdAt": "2026-07-15T00:23:41.621547+00:00",
   "input": "dataset/output/suggested-features.csv",
   "featureColumns": [
     "durationSeconds",
@@ -13,28 +13,26 @@
     "avgRollAbs",
     "maxRollAbs",
     "avgPitch",
-    "immobilePercent",
-    "lyingPercent",
     "feverPercent",
     "hypothermiaPercent",
     "temperatureRecords"
   ],
   "targetColumn": "estadoEsperado",
-  "splitMode": "training_resubstitution_small_dataset",
-  "trainRows": 3,
-  "testRows": 3,
+  "splitMode": "stratified_holdout",
+  "trainRows": 289,
+  "testRows": 125,
   "classDistribution": {
-    "NORMAL": 1,
-    "INACTIVA": 1,
-    "POSIBLE_POSTRACION": 1
+    "NORMAL": 238,
+    "INACTIVA": 141,
+    "POSIBLE_POSTRACION": 35
   },
-  "selectedPortableModel": "decision_tree",
+  "selectedPortableModel": "random_forest",
   "models": {
     "decision_tree": {
-      "accuracy": 1.0,
-      "precision_macro": 1.0,
-      "recall_macro": 1.0,
-      "f1_macro": 1.0,
+      "accuracy": 0.984,
+      "precision_macro": 0.9851851851851853,
+      "recall_macro": 0.9907407407407408,
+      "f1_macro": 0.9877294067434912,
       "labels": [
         "INACTIVA",
         "NORMAL",
@@ -42,52 +40,52 @@
       ],
       "confusion_matrix": [
         [
-          1,
+          43,
           0,
           0
         ],
         [
-          0,
-          1,
+          2,
+          70,
           0
         ],
         [
           0,
           0,
-          1
+          10
         ]
       ],
       "classification_report": {
         "INACTIVA": {
-          "precision": 1.0,
+          "precision": 0.9555555555555556,
           "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 1.0
+          "f1-score": 0.9772727272727273,
+          "support": 43.0
         },
         "NORMAL": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 1.0
+          "recall": 0.9722222222222222,
+          "f1-score": 0.9859154929577465,
+          "support": 72.0
         },
         "POSIBLE_POSTRACION": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 1.0
+          "support": 10.0
         },
-        "accuracy": 1.0,
+        "accuracy": 0.984,
         "macro avg": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 3.0
+          "precision": 0.9851851851851853,
+          "recall": 0.9907407407407408,
+          "f1-score": 0.9877294067434912,
+          "support": 125.0
         },
         "weighted avg": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 3.0
+          "precision": 0.9847111111111111,
+          "recall": 0.984,
+          "f1-score": 0.9840691421254801,
+          "support": 125.0
         }
       }
     },
@@ -103,19 +101,19 @@
       ],
       "confusion_matrix": [
         [
-          1,
+          43,
           0,
           0
         ],
         [
           0,
-          1,
+          72,
           0
         ],
         [
           0,
           0,
-          1
+          10
         ]
       ],
       "classification_report": {
@@ -123,40 +121,40 @@
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 1.0
+          "support": 43.0
         },
         "NORMAL": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 1.0
+          "support": 72.0
         },
         "POSIBLE_POSTRACION": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 1.0
+          "support": 10.0
         },
         "accuracy": 1.0,
         "macro avg": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 3.0
+          "support": 125.0
         },
         "weighted avg": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 3.0
+          "support": 125.0
         }
       }
     },
     "svm": {
-      "accuracy": 1.0,
-      "precision_macro": 1.0,
-      "recall_macro": 1.0,
-      "f1_macro": 1.0,
+      "accuracy": 0.952,
+      "precision_macro": 0.9743589743589745,
+      "recall_macro": 0.9534883720930232,
+      "f1_macro": 0.9616666666666666,
       "labels": [
         "INACTIVA",
         "NORMAL",
@@ -164,60 +162,60 @@
       ],
       "confusion_matrix": [
         [
-          1,
-          0,
+          37,
+          6,
           0
         ],
         [
           0,
-          1,
+          72,
           0
         ],
         [
           0,
           0,
-          1
+          10
         ]
       ],
       "classification_report": {
         "INACTIVA": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 1.0
+          "recall": 0.8604651162790697,
+          "f1-score": 0.925,
+          "support": 43.0
         },
         "NORMAL": {
-          "precision": 1.0,
+          "precision": 0.9230769230769231,
           "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 1.0
+          "f1-score": 0.96,
+          "support": 72.0
         },
         "POSIBLE_POSTRACION": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 1.0
+          "support": 10.0
         },
-        "accuracy": 1.0,
+        "accuracy": 0.952,
         "macro avg": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 3.0
+          "precision": 0.9743589743589745,
+          "recall": 0.9534883720930232,
+          "f1-score": 0.9616666666666666,
+          "support": 125.0
         },
         "weighted avg": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1-score": 1.0,
-          "support": 3.0
+          "precision": 0.9556923076923077,
+          "recall": 0.952,
+          "f1-score": 0.9511600000000001,
+          "support": 125.0
         }
       }
     },
     "knn": {
-      "accuracy": 0.6666666666666666,
-      "precision_macro": 0.5,
-      "recall_macro": 0.6666666666666666,
-      "f1_macro": 0.5555555555555555,
+      "accuracy": 0.976,
+      "precision_macro": 0.9866666666666667,
+      "recall_macro": 0.9767441860465116,
+      "f1_macro": 0.9811490861404802,
       "labels": [
         "INACTIVA",
         "NORMAL",
@@ -225,52 +223,52 @@
       ],
       "confusion_matrix": [
         [
-          1,
-          0,
+          40,
+          3,
           0
         ],
         [
           0,
-          1,
+          72,
           0
         ],
         [
-          1,
           0,
-          0
+          0,
+          10
         ]
       ],
       "classification_report": {
         "INACTIVA": {
-          "precision": 0.5,
-          "recall": 1.0,
-          "f1-score": 0.6666666666666666,
-          "support": 1.0
+          "precision": 1.0,
+          "recall": 0.9302325581395349,
+          "f1-score": 0.963855421686747,
+          "support": 43.0
         },
         "NORMAL": {
+          "precision": 0.96,
+          "recall": 1.0,
+          "f1-score": 0.9795918367346939,
+          "support": 72.0
+        },
+        "POSIBLE_POSTRACION": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 1.0
+          "support": 10.0
         },
-        "POSIBLE_POSTRACION": {
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1-score": 0.0,
-          "support": 1.0
-        },
-        "accuracy": 0.6666666666666666,
+        "accuracy": 0.976,
         "macro avg": {
-          "precision": 0.5,
-          "recall": 0.6666666666666666,
-          "f1-score": 0.5555555555555555,
-          "support": 3.0
+          "precision": 0.9866666666666667,
+          "recall": 0.9767441860465116,
+          "f1-score": 0.9811490861404802,
+          "support": 125.0
         },
         "weighted avg": {
-          "precision": 0.5,
-          "recall": 0.6666666666666666,
-          "f1-score": 0.5555555555555555,
-          "support": 3.0
+          "precision": 0.97696,
+          "recall": 0.976,
+          "f1-score": 0.9758111630194246,
+          "support": 125.0
         }
       }
     }

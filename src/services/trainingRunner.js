@@ -3,7 +3,7 @@ const path = require('node:path');
 const { buildTrainingStatus } = require('./trainingStatus');
 
 const OUTPUT_LIMIT = 12000;
-const DEFAULT_API_URL = 'https://apiruminal.onrender.com';
+const DEFAULT_API_URL = 'https://api.monitorruminal.com';
 
 let activeTraining = null;
 
@@ -88,11 +88,11 @@ function readDecimal(value, fallback) {
 function normalizeSource(value) {
   const source = String(value || '').trim().toLowerCase();
 
-  if (source === 'firestore' || source === 'api') {
+  if (source === 'postgres' || source === 'api') {
     return source;
   }
 
-  return process.env.FIREBASE_KEY ? 'firestore' : 'api';
+  return 'postgres';
 }
 
 function buildPipelineOptions(options = {}) {
@@ -130,6 +130,7 @@ function buildTrainingSteps({ workspace, pythonBin, pipelineOptions }) {
   const modelPath = 'models/ruminal_model.json';
   const anomalyPath = 'models/anomaly_model.json';
   const metricsPath = 'models/metrics.json';
+  const supervisedModelsPath = 'models/supervised_models.pkl';
   const datasetBaseArgs = [
     '--source',
     pipelineOptions.source,
@@ -203,7 +204,9 @@ function buildTrainingSteps({ workspace, pythonBin, pipelineOptions }) {
         '--anomaly-out',
         anomalyPath,
         '--metrics-out',
-        metricsPath
+        metricsPath,
+        '--all-models-out',
+        supervisedModelsPath
       ]
     }
   ].map((step) => ({

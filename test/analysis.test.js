@@ -37,7 +37,7 @@ test('mantiene compatibilidad con datos legacy de magnitud baja', () => {
   assert.equal(analysis.estado, 'INACTIVA');
 });
 
-test('expone features por ventanas para entrenamiento posterior', () => {
+test('expone features por ventanas para entrenamiento supervisado', () => {
   const analysis = analyzeTelemetry(makeRecords(18));
 
   assert.ok(analysis.mlFeatures.summary.avgMagnitude > 0);
@@ -50,7 +50,7 @@ test('expone features por ventanas para entrenamiento posterior', () => {
   ]);
 });
 
-test('marca temperatura sin calibracion como calidad experimental', () => {
+test('marca temperatura sin calibracion en calidad de dato', () => {
   const analysis = analyzeTelemetry(makeRecords(4, { temperatureCalibrated: false }));
 
   assert.equal(analysis.quality.temperatureRequiresCalibration, true);

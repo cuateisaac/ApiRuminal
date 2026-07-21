@@ -1,9 +1,8 @@
-const {
-  getRecommendations,
-  recommendationsToKnowledge
-} = require('./recommendations');
-
 const DEFAULT_OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
+
+function ollamaBaseUrl() {
+  return String(process.env.OLLAMA_BASE_URL || DEFAULT_OLLAMA_BASE_URL).replace(/\/+$/, '');
+}
 
 function formatPercent(value) {
   const number = Number(value);
@@ -58,71 +57,29 @@ function summarizeAnalysis(analysis) {
   ].join(' ');
 }
 
-function formatList(title, values) {
-  if (!values?.length) {
-    return `${title}\n- Sin datos suficientes.`;
-  }
-
-  return [
-    title,
-    ...values.map((value) => `- ${value}`)
-  ].join('\n');
-}
-
-function buildLocalAnswer({ deviceId, question, analysis, recommendations }) {
-  const reasons = analysis?.reasons?.length
-    ? analysis.reasons.join(' ')
-    : 'No hay razones de alerta activas en la ventana analizada.';
-
-  return [
-    `Analisis para ${deviceId}: ${summarizeAnalysis(analysis)}`,
-    '',
-    `Lectura del sistema: ${reasons}`,
-    '',
-    `Resumen preventivo: ${recommendations.summary}`,
-    '',
-    formatList('Causas posibles:', recommendations.possibleCauses),
-    '',
-    formatList('Acciones sugeridas:', recommendations.suggestedActions),
-    '',
-    `Para productor: ${recommendations.producerNote}`,
-    `Para veterinario: ${recommendations.veterinarianNote}`,
-    '',
-    `Respuesta a la consulta: ${question}`,
-    'Usa esta respuesta como apoyo preventivo. Confirma el estado del animal con observacion directa y criterio veterinario cuando exista alerta.'
-  ].join('\n');
-}
-
-function buildOllamaMessages({ deviceId, question, analysis, recommendations, context, history = [] }) {
-  const contextText = context.length
-    ? context.map((item) => `${item.title}: ${item.content}`).join('\n')
+function buildOllamaMessages({ deviceId, question, analysis, extraContext = [], history = [] }) {
+  const fullContext = [...extraContext];
+  const contextText = fullContext.length
+    ? fullContext.map((item) => `${item.title}: ${item.content}`).join('\n')
     : 'Sin contexto adicional.';
-  const actionsText = recommendations.suggestedActions.map((action) => `- ${action}`).join('\n');
-  const causesText = recommendations.possibleCauses.map((cause) => `- ${cause}`).join('\n');
   const system = [
     'Eres un asistente de apoyo para monitoreo ruminal bovino.',
-    'Responde en espanol claro, practico y estructurado.',
+    'Responde en espanol claro, practico y breve.',
     'No presentes el resultado como diagnostico veterinario definitivo.',
-    'Usa el analisis del sistema, los indicadores y las recomendaciones estructuradas.',
-    'Si hay alerta critica, prioriza accion preventiva e inspeccion directa.'
+    'Contesta directamente la pregunta del usuario.',
+    'No repitas datos internos, JSON, etiquetas crudas, nombres de variables ni el texto de entrada.',
+    'No uses encabezados como Lectura del sistema, Datos disponibles o Respuesta a la consulta.',
+    'Si preguntan que revisar en campo, entrega un checklist accionable de maximo siete puntos.',
+    'Si hay alerta critica, prioriza accion preventiva e inspeccion directa.',
+    'Cierra con una sola frase corta sobre registrar la observacion si aplica.'
   ].join(' ');
   const user = [
     `Dispositivo: ${deviceId}`,
     summarizeAnalysis(analysis),
     `Razones del sistema: ${(analysis?.reasons || []).join(' ') || 'sin razones activas'}`,
     '',
-    'Base de conocimiento:',
+    'Contexto adicional:',
     contextText,
-    '',
-    'Recomendaciones estructuradas:',
-    `Urgencia: ${recommendations.urgency}`,
-    `Resumen: ${recommendations.summary}`,
-    'Causas posibles:',
-    causesText || '- Sin datos suficientes.',
-    'Acciones sugeridas:',
-    actionsText || '- Sin datos suficientes.',
-    `Nota productor: ${recommendations.producerNote}`,
-    `Nota veterinaria: ${recommendations.veterinarianNote}`,
     '',
     `Pregunta del usuario: ${question}`
   ].join('\n');
@@ -140,14 +97,14 @@ function buildOllamaMessages({ deviceId, question, analysis, recommendations, co
   ];
 }
 
-async function callOllama(messages) {
-  const model = process.env.OLLAMA_MODEL;
+async function callOllama(messages, selectedModel) {
+  const model = String(selectedModel || process.env.OLLAMA_MODEL || '').trim();
 
   if (!model) {
     throw new Error('Falta OLLAMA_MODEL');
   }
 
-  const baseUrl = String(process.env.OLLAMA_BASE_URL || DEFAULT_OLLAMA_BASE_URL).replace(/\/+$/, '');
+  const baseUrl = ollamaBaseUrl();
   const timeoutMs = Number(process.env.OLLAMA_TIMEOUT_MS || 20000);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -181,76 +138,111 @@ async function callOllama(messages) {
   }
 }
 
-function retrieveKnowledge({ question, analysis, limit = 4 }) {
-  const recommendations = getRecommendations({ question, analysis, limit });
+async function listOllamaModels() {
+  const response = await fetch(`${ollamaBaseUrl()}/api/tags`);
+  const payload = await response.json().catch(() => null);
 
-  return recommendationsToKnowledge(recommendations);
-}
-
-async function generateAssistantReply({ deviceId, question, analysis, history }) {
-  const safeQuestion = String(question || '').trim().slice(0, 1000);
-  const provider = String(process.env.ASSISTANT_PROVIDER || 'local').toLowerCase();
-
-  if (!safeQuestion) {
-    return {
-      status: 'error',
-      provider,
-      message: 'La pregunta no puede estar vacia.'
-    };
+  if (!response.ok) {
+    throw new Error(payload?.error || `Ollama respondio HTTP ${response.status}`);
   }
 
-  const recommendations = getRecommendations({ question: safeQuestion, analysis });
-  const context = recommendationsToKnowledge(recommendations);
-  const contextSummary = context.map(({ id, title }) => ({ id, title }));
-
-  if (provider === 'ollama') {
-    try {
-      const result = await callOllama(buildOllamaMessages({
-        deviceId,
-        question: safeQuestion,
-        analysis,
-        recommendations,
-        context,
-        history
-      }));
-
-      return {
-        status: 'ok',
-        provider: 'ollama',
-        model: result.model,
-        answer: result.answer,
-        context: contextSummary,
-        recommendations,
-        fallbackUsed: false,
-        disclaimer: 'Respuesta de apoyo preventivo; no sustituye diagnostico veterinario.'
-      };
-    } catch (error) {
-      return {
-        status: 'ok',
-        provider: 'local_fallback',
-        answer: buildLocalAnswer({ deviceId, question: safeQuestion, analysis, recommendations }),
-        context: contextSummary,
-        recommendations,
-        fallbackUsed: true,
-        fallbackReason: error.message,
-        disclaimer: 'Ollama no estuvo disponible; se genero una respuesta local de respaldo.'
-      };
-    }
-  }
+  const models = Array.isArray(payload?.models)
+    ? payload.models.map((model) => ({
+      name: model.name,
+      modifiedAt: model.modified_at || null,
+      size: model.size || null
+    })).filter((model) => model.name)
+    : [];
 
   return {
     status: 'ok',
-    provider: 'local',
-    answer: buildLocalAnswer({ deviceId, question: safeQuestion, analysis, recommendations }),
-    context: contextSummary,
-    recommendations,
-    fallbackUsed: false,
-    disclaimer: 'Respuesta de apoyo preventivo; no sustituye diagnostico veterinario.'
+    provider: 'ollama',
+    currentModel: process.env.OLLAMA_MODEL || '',
+    models
   };
+}
+
+async function generateAssistantReply({ deviceId, question, analysis, history, extraContext = [], model }) {
+  const safeQuestion = String(question || '').trim().slice(0, 6000);
+
+  if (!safeQuestion) {
+    const error = new Error('La pregunta no puede estar vacia.');
+    error.statusCode = 400;
+    error.expose = true;
+    throw error;
+  }
+
+  const contextSummary = extraContext.map(({ id, title }) => ({ id, title: title || id || 'contexto' }));
+
+  try {
+    const result = await callOllama(buildOllamaMessages({
+      deviceId,
+      question: safeQuestion,
+      analysis,
+      extraContext,
+      history
+    }), model);
+
+    return {
+      status: 'ok',
+      provider: 'ollama',
+      model: result.model,
+      answer: result.answer,
+      context: contextSummary
+    };
+  } catch (error) {
+    const assistantError = new Error(`Ollama no esta disponible: ${error.message}`);
+    assistantError.statusCode = 503;
+    assistantError.expose = true;
+    throw assistantError;
+  }
+}
+
+function buildModelInterpretationMessages({ trainingStatus, models }) {
+  const system = [
+    'Eres un especialista en aprendizaje automatico aplicado a monitoreo ruminal bovino.',
+    'Responde solo sobre la comparacion de modelos de IA supervisada.',
+    'No incluyas diagnostico veterinario, recomendaciones clinicas ni resumen del hato.',
+    'No repitas el JSON recibido.',
+    'Estructura la respuesta en cuatro bloques cortos: lectura general, papel de cada modelo, discrepancias, uso para entrenamiento.'
+  ].join(' ');
+  const user = [
+    'Datos de entrenamiento:',
+    JSON.stringify(trainingStatus || {}),
+    '',
+    'Resultados por modelo:',
+    JSON.stringify(models || []),
+    '',
+    'Genera una interpretacion breve, util para explicar el modulo de IA en una exposicion tecnica.'
+  ].join('\n');
+
+  return [
+    { role: 'system', content: system },
+    { role: 'user', content: user }
+  ];
+}
+
+async function generateModelInterpretation({ trainingStatus, models, model }) {
+  try {
+    const result = await callOllama(buildModelInterpretationMessages({ trainingStatus, models }), model);
+
+    return {
+      status: 'ok',
+      provider: 'ollama',
+      model: result.model,
+      answer: result.answer
+    };
+  } catch (error) {
+    const assistantError = new Error(`Ollama no esta disponible: ${error.message}`);
+    assistantError.statusCode = 503;
+    assistantError.expose = true;
+    throw assistantError;
+  }
 }
 
 module.exports = {
   generateAssistantReply,
-  retrieveKnowledge,
+  generateModelInterpretation,
+  listOllamaModels,
   summarizeAnalysis
 };

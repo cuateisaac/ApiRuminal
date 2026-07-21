@@ -38,7 +38,7 @@ export function TrainingPanel({ status, lastRun, training, onTrain }) {
       <div className="section-heading">
         <div>
           <span>Entrenamiento IA</span>
-          <strong>Actualizar modelo con la base de datos</strong>
+          <strong>Actualizar aprendizaje con datos registrados</strong>
         </div>
         <FontAwesomeIcon icon={faWandMagicSparkles} />
       </div>
@@ -49,7 +49,7 @@ export function TrainingPanel({ status, lastRun, training, onTrain }) {
             {training ? 'Entrenando' : 'Disponible'}
           </StatusPill>
           <p>
-            Al iniciar, el sistema consulta Firestore, reconstruye las ventanas de entrenamiento y actualiza el modelo usado por el API.
+            Al iniciar, se leen los registros guardados, se preparan ventanas de comportamiento y se actualiza el monitoreo inteligente.
           </p>
         </div>
         <button className="primary-button" disabled={training} onClick={onTrain} type="button">
@@ -61,21 +61,21 @@ export function TrainingPanel({ status, lastRun, training, onTrain }) {
       <div className="training-summary-grid">
         <div>
           <FontAwesomeIcon icon={faDatabase} />
-          <span>Base actual</span>
+          <span>Registros disponibles</span>
           <strong>{labels.totalInputRecords || 0} registros</strong>
           <small>{labels.trainingReadySegments || 0} segmentos entrenables</small>
         </div>
         <div>
           <FontAwesomeIcon icon={faLayerGroup} />
-          <span>Ventanas</span>
+          <span>Ventanas de comportamiento</span>
           <strong>{features.totalFeatureRows || 0}</strong>
-          <small>Features listas para IA</small>
+          <small>Listas para aprendizaje</small>
         </div>
         <div>
           <FontAwesomeIcon icon={faClock} />
-          <span>Ultimo entrenamiento</span>
+          <span>Ultima actualizacion</span>
           <strong>{lastRun ? formatDuration(lastRun.durationMs) : 'Sin ejecutar'}</strong>
-          <small>{model.modelVersion || 'Modelo pendiente'}</small>
+          <small>{model.updatedAt ? 'Monitoreo actualizado' : 'Sin aprendizaje activo'}</small>
         </div>
       </div>
 
@@ -84,8 +84,7 @@ export function TrainingPanel({ status, lastRun, training, onTrain }) {
           <span>Resultado</span>
           <strong>{countCompletedSteps(lastRun)}/{lastRun.steps?.length || 0} pasos completados</strong>
           <p>
-            Modelo actualizado desde {lastRun.source || 'base de datos'}.
-            {lastRun.trainingStatus?.model?.modelType ? ` Tipo: ${lastRun.trainingStatus.model.modelType}.` : ''}
+            Aprendizaje actualizado desde los datos registrados.
           </p>
         </div>
       ) : null}

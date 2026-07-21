@@ -4,25 +4,19 @@
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
 
-// Pines I2C. Ajustar segun la placa ESP32/ESP32-C3 usada.
 #define SDA_PIN 8
 #define SCL_PIN 9
 #define LED_PIN 2
 
-// Identificacion del dispositivo y del animal.
 const char* DEVICE_ID = "BOLO-001";
 const char* ANIMAL_ID = "VACA-001";
 const char* SINIIGA = "SIN-ASIGNAR";
 const char* FIRMWARE_VERSION = "ruminal-wifi-1.0.0";
 
-// Red WiFi.
-const char* WIFI_SSID = "TU_WIFI";
-const char* WIFI_PASSWORD = "TU_PASSWORD";
+const char* WIFI_SSID = "";
+const char* WIFI_PASSWORD = "";
 
-// Endpoint de la API desplegada.
-const char* API_URL = "https://TU-SERVICIO.onrender.com/livestock/telemetry";
-
-// Si activas API_KEY en el servidor, coloca el mismo valor aqui.
+const char* API_URL = "https://api.monitorruminal.com/livestock/telemetry";
 const char* API_KEY = "";
 
 Adafruit_MPU6050 mpu;

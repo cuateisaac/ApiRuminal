@@ -113,7 +113,7 @@ function buildAnomalyLines(analysis) {
     `- Nivel: ${anomaly.severity || 'N/D'}`,
     `- Score: ${formatValue(anomaly.anomalyScore)}`,
     hasAnomalyAlert(analysis)
-      ? '- Accion: revisar comportamiento y etiquetar esta ventana.'
+      ? '- Accion: clasificar comportamiento atipico.'
       : '- Accion: sin anomalia activa.'
   ];
 }
@@ -189,36 +189,24 @@ function isCoolingDown(lastSentAt, cooldownMinutes, now = new Date()) {
   return now.getTime() - lastDate.getTime() < cooldownMinutes * 60 * 1000;
 }
 
-function notificationStateRef(db, deviceId) {
-  return db
-    .collection('livestock')
-    .doc(deviceId)
-    .collection('notificationState')
-    .doc('postration-email');
-}
-
-async function getLastNotificationState(db, deviceId) {
-  if (!db) {
+async function getLastNotificationState(repository, deviceId) {
+  if (!repository?.getNotificationState) {
     return null;
   }
 
-  const snapshot = await notificationStateRef(db, deviceId).get();
-
-  return snapshot.exists ? snapshot.data() : null;
+  return repository.getNotificationState(deviceId);
 }
 
-async function saveNotificationState({ db, FieldValue, deviceId, analysis, dryRun, messageId }) {
-  if (!db || dryRun) {
+async function saveNotificationState({ repository, deviceId, analysis, dryRun, messageId }) {
+  if (!repository?.saveNotificationState || dryRun) {
     return;
   }
 
-  await notificationStateRef(db, deviceId).set({
+  await repository.saveNotificationState({
     deviceId,
-    estado: analysis?.estado || null,
-    alertLevel: analysis?.alertLevel || null,
-    lastSentAt: FieldValue?.serverTimestamp ? FieldValue.serverTimestamp() : new Date().toISOString(),
-    lastMessageId: messageId || null
-  }, { merge: true });
+    analysis,
+    messageId
+  });
 }
 
 async function sendAlertEmail({ config, deviceId, analysis, recommendations, latestRecord }) {
@@ -250,8 +238,7 @@ async function sendAlertEmail({ config, deviceId, analysis, recommendations, lat
 }
 
 async function evaluateAlertNotification({
-  db,
-  FieldValue,
+  repository,
   deviceId,
   analysis,
   recommendations,
@@ -290,7 +277,7 @@ async function evaluateAlertNotification({
   }
 
   if (!force) {
-    const state = await getLastNotificationState(db, deviceId);
+    const state = await getLastNotificationState(repository, deviceId);
 
     if (isCoolingDown(state?.lastSentAt, config.cooldownMinutes)) {
       return {
@@ -311,8 +298,7 @@ async function evaluateAlertNotification({
   });
 
   await saveNotificationState({
-    db,
-    FieldValue,
+    repository,
     deviceId,
     analysis,
     dryRun: config.dryRun,

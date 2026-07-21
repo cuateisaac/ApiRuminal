@@ -24,7 +24,7 @@ test('genera acciones preventivas para posible postracion', () => {
   assert.ok(recommendations.sources.length > 0);
 });
 
-test('mantiene recomendaciones dentro de los estados actuales del MVP', () => {
+test('mantiene recomendaciones dentro de los estados operativos', () => {
   const recommendations = getRecommendations({
     question: 'Que debo revisar?',
     analysis: {

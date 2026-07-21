@@ -4,12 +4,14 @@ const { spawnSync } = require('node:child_process');
 
 const BASE_ARGS = [
   '--source',
-  'api',
-  '--api-url',
-  process.env.DATASET_API_URL || 'https://apiruminal.onrender.com',
+  process.env.DATASET_SOURCE || process.env.TRAINING_DATASET_SOURCE || 'postgres',
   '--limit-per-device',
   process.env.DATASET_LIMIT_PER_DEVICE || '5000'
 ];
+
+if (BASE_ARGS[1] === 'api') {
+  BASE_ARGS.push('--api-url', process.env.DATASET_API_URL || 'https://api.monitorruminal.com');
+}
 
 function runStep(title, args) {
   console.log('');

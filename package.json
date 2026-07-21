@@ -1,12 +1,12 @@
 {
   "name": "apiruminal",
   "version": "1.0.0",
-  "description": "API REST para monitoreo ruminal bovino con ESP32, MPU6050 y Firebase Firestore.",
+  "description": "API REST para monitoreo ruminal bovino con ESP32, MPU6050, PostgreSQL y TimescaleDB.",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "check": "node --check src/server.js && node --check src/routes/livestock.js && node --check src/services/analysis.js && node --check src/services/assistant.js && node --check src/services/mlModel.js && node --check src/services/notifications.js && node --check src/services/recommendations.js && node --check src/services/simulator.js && node --check src/services/trainingRunner.js && node --check src/services/trainingStatus.js && node --check src/config/env.js && node --check src/firebase.js && node --check src/middleware/apiKey.js && node --check src/utils/validation.js && node --check scripts/dataset.js && node --check scripts/ml-prepare.js",
+    "check": "node --check src/server.js && node --check src/routes/livestock.js && node --check src/db/postgres.js && node --check src/repositories/livestockRepository.js && node --check src/services/analysis.js && node --check src/services/assistant.js && node --check src/services/finalAssessment.js && node --check src/services/mlModel.js && node --check src/services/modelComparison.js && node --check src/services/notifications.js && node --check src/services/recommendations.js && node --check src/services/simulator.js && node --check src/services/trainingRunner.js && node --check src/services/trainingStatus.js && node --check src/config/env.js && node --check src/middleware/apiKey.js && node --check src/utils/validation.js && node --check scripts/dataset.js && node --check scripts/ml-prepare.js",
     "dataset:sample": "node scripts/dataset.js sample",
     "dataset:audit": "node scripts/dataset.js audit",
     "dataset:export": "node scripts/dataset.js export",
@@ -14,7 +14,7 @@
     "dataset:features": "node scripts/dataset.js features",
     "dataset:suggest-labels": "node scripts/dataset.js suggest-labels",
     "ml:prepare": "node scripts/ml-prepare.js",
-    "ml:train": "python ml/train_model.py --input dataset/output/suggested-features.csv --model-out models/ruminal_model.json --anomaly-out models/anomaly_model.json --metrics-out models/metrics.json",
+    "ml:train": "python ml/train_model.py --input dataset/output/suggested-features.csv --model-out models/ruminal_model.json --anomaly-out models/anomaly_model.json --metrics-out models/metrics.json --all-models-out models/supervised_models.pkl",
     "test": "node --test"
   },
   "author": "svrodela",
@@ -23,9 +23,9 @@
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "express-rate-limit": "^8.5.2",
-    "firebase-admin": "^13.7.0",
     "helmet": "^8.2.0",
-    "nodemailer": "^9.0.3"
+    "nodemailer": "^9.0.3",
+    "pg": "^8.22.0"
   },
   "overrides": {
     "uuid": "^11.1.1"

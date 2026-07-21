@@ -31,7 +31,7 @@ const RECOMMENDATION_LIBRARY = [
     suggestedActions: [
       'Mantener observacion rutinaria del animal y del grupo.',
       'Confirmar que el sensor siga transmitiendo con lecturas recientes.',
-      'Usar este estado como referencia historica para comparar cambios posteriores.'
+      'Usar este estado como referencia historica para comparar cambios futuros.'
     ],
     interpretation: 'El sistema no detecta una senal fuerte de riesgo en la ventana seleccionada.',
     producerNote: 'No requiere intervencion inmediata; conviene seguir observando alimentacion, rumia y desplazamiento.',
@@ -101,9 +101,9 @@ const RECOMMENDATION_LIBRARY = [
       'Revisar condiciones ambientales como estres por calor, barro o exposicion prolongada.',
       'Usar la temperatura junto con actividad, postura e historial, no como diagnostico aislado.'
     ],
-    interpretation: 'La temperatura del MPU6050 es experimental en este MVP y debe tratarse como dato auxiliar.',
+    interpretation: 'La temperatura del MPU6050 funciona como dato auxiliar dentro del analisis.',
     producerNote: 'Si el sensor marca temperatura alta, confirma manualmente y observa apetito, rumia y actitud.',
-    veterinarianNote: 'Interpretar temperatura del dispositivo con cautela; requiere calibracion y confirmacion clinica.',
+    veterinarianNote: 'Cruzar temperatura del dispositivo con exploracion clinica y condiciones de campo.',
     sourceIds: ['animal_sick_actions', 'data_based_recommendations']
   },
   {
@@ -147,11 +147,11 @@ const RECOMMENDATION_LIBRARY = [
     suggestedActions: [
       'Verificar montaje del bolo o sensor, bateria, senal y hora del ultimo registro.',
       'Aumentar la ventana de analisis si hay pocos registros.',
-      'Marcar manualmente observaciones reales para mejorar el dataset experimental.'
+      'Marcar manualmente observaciones reales para mejorar el dataset.'
     ],
     interpretation: 'La confiabilidad mejora cuando hay suficientes registros y calibracion consistente.',
     producerNote: 'Antes de interpretar una alerta, confirma que el dispositivo este funcionando bien.',
-    veterinarianNote: 'Considerar calidad de senal y representatividad temporal antes de usar la salida como apoyo clinico.',
+    veterinarianNote: 'Considerar calidad de senal y representatividad del periodo analizado antes de usar la salida como apoyo clinico.',
     sourceIds: ['data_based_recommendations', 'precision_livestock_summary']
   }
 ];
@@ -320,7 +320,7 @@ function getRecommendations({ question = '', analysis = {}, limit = 4 } = {}) {
     veterinarianNote: fallbackItems[0]?.veterinarianNote || '',
     items: compactItems,
     sources: sourceDetails(allSourceIds),
-    disclaimer: 'Recomendaciones preventivas de apoyo; no sustituyen diagnostico veterinario.'
+    generatedAt: new Date().toISOString()
   };
 }
 
